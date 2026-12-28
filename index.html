@@ -148,7 +148,7 @@
 
     <!-- Kelola TO -->
     <section id="bagian-to" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="flex items-start justify-between gap-4">
             <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Tryout</div>
                 <label for="pilih-to" class="sr-only">Pilih TO</label>
@@ -162,7 +162,7 @@
                     <button id="btn-kosong-kadaluarsa" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Kosongkan</button>
                 </div>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="shrink-0">
                 <button id="btn-toggle" type="button" role="switch" aria-checked="false" class="inline-flex items-center gap-3 min-h-[40px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-nugol dark:text-nugol-bone">
                     <span id="toggle-track" class="relative inline-block w-14 h-8 rounded-full transition-colors" style="background:#C9BBA6"><span id="toggle-knob" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform" style="transform:translateX(0)"></span></span>
                     <span id="toggle-label" class="text-sm font-extrabold">Nonaktif</span>
@@ -904,7 +904,7 @@
             try { await fn.call(this, ev); } finally { sibuk(elemen, false); }
         };
     }
-    ['btn-simpan-kadaluarsa', 'btn-buat', 'btn-toggle'].forEach(function (id) {
+    ['btn-simpan-kadaluarsa', 'btn-buat'].forEach(function (id) {
         var b = el(id);
         b.onclick = dengan(b, b.onclick);
     });
