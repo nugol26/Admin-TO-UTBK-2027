@@ -233,7 +233,7 @@
         try { localStorage.setItem(THEME_STORAGE, dark ? 'dark' : 'light'); } catch (e) {}
     };
     el('btn-masuk').onclick = function () {
-        sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: PAGE_URL } });
+        sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: PAGE_URL, queryParams: { prompt: 'select_account' } } });
     };
     el('btn-keluar').onclick = async function () {
         await sb.auth.signOut();
