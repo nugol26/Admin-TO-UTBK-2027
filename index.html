@@ -58,9 +58,11 @@
 
 <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row gap-5">
 
-    <!-- Sidebar kiri (muncul setelah login) -->
-    <aside id="sidebar" class="hidden md:w-56 md:shrink-0 md:self-start">
-        <nav class="md:sticky md:top-6 flex md:flex-col gap-2 overflow-x-auto bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-3 shadow-sm">
+    <div id="overlay-menu" class="hidden fixed inset-0 z-[55] bg-black/40 md:hidden"></div>
+
+    <!-- Sidebar kiri (muncul setelah login); di HP jadi laci dari kiri -->
+    <aside id="sidebar" class="hidden fixed inset-y-0 left-0 z-[56] w-64 p-4 bg-nugol-bone dark:bg-nugol-darkbg -translate-x-full transition-transform duration-300 md:static md:translate-x-0 md:w-56 md:shrink-0 md:self-start md:p-0">
+        <nav class="md:sticky md:top-6 flex flex-col gap-2 bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-3 shadow-sm">
             <a href="#bagian-to" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Kelola TO</a>
             <a href="#bagian-soal" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Soal TO</a>
             <a href="#bagian-buat" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Buat TO</a>
@@ -85,6 +87,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
+            <button id="btn-menu" type="button" class="hidden md:hidden h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone border border-nugol-sand/60 shadow-sm cursor-pointer">Menu</button>
             <button id="btn-theme" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone border border-nugol-sand/60 shadow-sm hover:bg-nugol-border dark:hover:bg-nugol-darkborder cursor-pointer">Tema</button>
             <button id="btn-keluar" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover" hidden>Keluar</button>
             <div class="relative">
@@ -384,6 +387,8 @@
         el('sapaan').classList.add('hidden');
         el('menu-profil').classList.add('hidden');
         el('sidebar').classList.add('hidden');
+        el('btn-menu').classList.add('hidden');
+        bukaMenu(false);
         pesanUmum('');
     }
 
@@ -829,13 +834,9 @@
         try {
             await muatDaftarTO();
             pesanUmum('');
-            el('bagian-to').classList.remove('hidden');
-            el('bagian-buat').classList.remove('hidden');
-            el('bagian-soal').classList.remove('hidden');
-            el('bagian-hasil').classList.remove('hidden');
-            el('bagian-akun').classList.remove('hidden');
             el('sidebar').classList.remove('hidden');
-            ['sidebar', 'bagian-to', 'bagian-buat', 'bagian-soal', 'bagian-hasil', 'bagian-akun'].forEach(function (id) { naikkan(el(id)); });
+            el('btn-menu').classList.remove('hidden');
+            tampilView(viewAktif);
             muatAkun();
             if (daftarTO.length) { muatSoal(); muatHasil(); }
             else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
@@ -911,17 +912,43 @@
     el('form-profil').onsubmit = dengan(el('btn-profil-simpan'), el('form-profil').onsubmit);
     el('form-tambah-admin').onsubmit = dengan(el('form-tambah-admin').querySelector('button[type="submit"]'), el('form-tambah-admin').onsubmit);
 
-    // Sidebar: tandai menu yang sedang aktif
+    // ---------- Sidebar: satu tampilan per menu ----------
+    var VIEW = ['bagian-to', 'bagian-soal', 'bagian-buat', 'bagian-hasil', 'bagian-akun'];
+    var viewAktif = 'bagian-to';
     var NAV_AKTIF = 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'.split(' ');
     var NAV_BIASA = 'text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder'.split(' ');
     var linkNav = document.querySelectorAll('#sidebar .nav-link');
+    var aside = el('sidebar');
+    var overlay = el('overlay-menu');
+
+    function bukaMenu(buka) {
+        aside.classList.toggle('-translate-x-full', !buka);
+        aside.classList.toggle('translate-x-0', buka);
+        overlay.classList.toggle('hidden', !buka);
+    }
+    function tandaiMenu(id) {
+        linkNav.forEach(function (x) {
+            var aktif = x.getAttribute('href') === '#' + id;
+            NAV_AKTIF.forEach(function (c) { x.classList.toggle(c, aktif); });
+            NAV_BIASA.forEach(function (c) { x.classList.toggle(c, !aktif); });
+        });
+    }
+    function tampilView(id) {
+        viewAktif = id;
+        VIEW.forEach(function (v) { el(v).classList.toggle('hidden', v !== id); });
+        tandaiMenu(id);
+        naikkan(el(id));
+    }
     linkNav.forEach(function (a) {
-        a.addEventListener('click', function () {
-            linkNav.forEach(function (x) { x.classList.remove.apply(x.classList, NAV_AKTIF); x.classList.add.apply(x.classList, NAV_BIASA); });
-            a.classList.remove.apply(a.classList, NAV_BIASA);
-            a.classList.add.apply(a.classList, NAV_AKTIF);
+        a.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            tampilView(a.getAttribute('href').slice(1));
+            bukaMenu(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
     });
+    el('btn-menu').onclick = function () { bukaMenu(true); };
+    overlay.onclick = function () { bukaMenu(false); };
 
     muat();
 })();
