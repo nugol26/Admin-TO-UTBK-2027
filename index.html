@@ -88,25 +88,18 @@
                 <div id="info-to" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-2"></div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button id="btn-toggle" type="button" aria-pressed="false" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-50 bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone">Nonaktif</button>
+                <button id="btn-toggle" type="button" role="switch" aria-checked="false" class="inline-flex items-center gap-3 min-h-[40px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-nugol dark:text-nugol-bone">
+                    <span id="toggle-track" class="relative inline-block w-14 h-8 rounded-full transition-colors" style="background:#C9BBA6"><span id="toggle-knob" class="absolute top-1 left-1 w-6 h-6 rounded-full bg-white shadow transition-transform" style="transform:translateX(0)"></span></span>
+                    <span id="toggle-label" class="text-sm font-extrabold">Nonaktif</span>
+                </button>
             </div>
         </div>
     </section>
-
-    <!-- Soal TO (baca saja) -->
-    <section id="bagian-soal" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Soal TO</div>
-                <p id="sub-soal" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1"></p>
-            </div>
-            <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
-        </div>
-        <div id="isi-soal" class="space-y-4"></div>
-    </section>
-
-    <!-- Buat TO baru -->
-    <section id="bagian-buat" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <!-- Buat TO baru (dilipat, klik untuk membuka) -->
+    <section id="bagian-buat" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm">
+        <details id="detail-buat" class="group">
+            <summary class="min-h-[40px] flex items-center cursor-pointer select-none text-sm font-extrabold text-nugol dark:text-nugol-bone list-none">+ Buat TO baru <span class="ml-2 text-xs font-medium opacity-70 group-open:hidden">(klik untuk membuka)</span></summary>
+            <div class="space-y-4 mt-4">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Buat TO baru</div>
         <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75">TO baru dibuat dengan status draft. Soal diisi terpisah, lalu TO dibuka dari tombol di atas.</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -131,7 +124,22 @@
         <div>
             <button id="btn-buat" type="button" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buat TO</button>
         </div>
+            </div>
+        </details>
     </section>
+
+    <!-- Soal TO (baca saja) -->
+    <section id="bagian-soal" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Soal TO</div>
+                <p id="sub-soal" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1"></p>
+            </div>
+            <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="isi-soal" class="space-y-4"></div>
+    </section>
+
 
     <!-- Hasil peserta -->
     <section id="bagian-hasil" class="hidden space-y-3">
@@ -175,13 +183,17 @@
             hour: '2-digit', minute: '2-digit'
         });
     }
+    // Pesan selalu muncul tetap di pojok bawah layar (tidak tertinggal di atas saat scroll).
+    var pesanTimer = null;
     function pesanUmum(teks, galat) {
         var box = el('pesan-umum');
+        clearTimeout(pesanTimer);
         if (!teks) { box.classList.add('hidden'); box.textContent = ''; return; }
         box.textContent = teks;
-        box.className = 'border rounded-2xl px-4 py-3 text-sm font-semibold ' +
+        box.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-50 border rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ' +
             (galat ? 'border-rose-300 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40'
                    : 'border-nugol-border dark:border-nugol-darkborder bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone');
+        pesanTimer = setTimeout(function () { pesanUmum(''); }, galat ? 10000 : 5000);
     }
     var PESAN_ERROR = {
         bukan_admin: 'Akun ini bukan admin aktif.',
@@ -253,9 +265,12 @@
     // ---------- Daftar TO ----------
     function tampilkanInfoTO(t) {
         var tombol = el('btn-toggle');
+        var aktif = !!(t && t.status === 'dibuka');
         tombol.disabled = !t;
-        tombol.textContent = t && t.status === 'dibuka' ? 'Aktif' : 'Nonaktif';
-        tombol.setAttribute('aria-pressed', t && t.status === 'dibuka' ? 'true' : 'false');
+        tombol.setAttribute('aria-checked', aktif ? 'true' : 'false');
+        el('toggle-track').style.background = aktif ? '#1F3D2B' : '#C9BBA6';
+        el('toggle-knob').style.transform = aktif ? 'translateX(24px)' : 'translateX(0)';
+        el('toggle-label').textContent = aktif ? 'Aktif' : 'Nonaktif';
         if (!t) { el('info-to').textContent = ''; return; }
         var subs = (t.subtes || []).map(function (s) {
             return s.kode + ' ' + Math.round(s.durasi_detik / 60 * 10) / 10 + ' mnt';
@@ -415,8 +430,9 @@
             soalTerakhir = j.soal || [];
             renderTabSoal();
         } catch (e) {
-            el('sub-soal').textContent = '';
-            el('isi-soal').innerHTML = '';
+            el('sub-soal').textContent = 'Soal gagal dimuat.';
+            el('isi-soal').innerHTML = '<button id="coba-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Muat ulang soal</button>';
+            el('coba-soal').onclick = muatSoal;
             pesanUmum(teksError(e.error, e.status), true);
         }
     }
@@ -538,8 +554,10 @@
         }
         el('bagian-login').classList.add('hidden');
         el('btn-keluar').hidden = false;
+        pesanUmum('Memuat data…');
         try {
             await muatDaftarTO();
+            pesanUmum('');
             el('bagian-to').classList.remove('hidden');
             el('bagian-buat').classList.remove('hidden');
             el('bagian-soal').classList.remove('hidden');
