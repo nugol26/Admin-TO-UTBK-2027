@@ -88,9 +88,7 @@
                 <div id="info-to" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-2"></div>
             </div>
             <div class="flex flex-wrap gap-2">
-                <button id="btn-dibuka" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buka TO</button>
-                <button id="btn-ditutup" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Tutup TO</button>
-                <button id="btn-draft" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Jadikan draft</button>
+                <button id="btn-toggle" type="button" aria-pressed="false" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold cursor-pointer disabled:opacity-50 bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone">Nonaktif</button>
             </div>
         </div>
     </section>
@@ -254,6 +252,10 @@
 
     // ---------- Daftar TO ----------
     function tampilkanInfoTO(t) {
+        var tombol = el('btn-toggle');
+        tombol.disabled = !t;
+        tombol.textContent = t && t.status === 'dibuka' ? 'Aktif' : 'Nonaktif';
+        tombol.setAttribute('aria-pressed', t && t.status === 'dibuka' ? 'true' : 'false');
         if (!t) { el('info-to').textContent = ''; return; }
         var subs = (t.subtes || []).map(function (s) {
             return s.kode + ' ' + Math.round(s.durasi_detik / 60 * 10) / 10 + ' mnt';
@@ -297,9 +299,31 @@
         }
     }
 
-    el('btn-dibuka').onclick = function () { ubahStatus('dibuka'); };
-    el('btn-ditutup').onclick = function () { ubahStatus('ditutup'); };
-    el('btn-draft').onclick = function () { ubahStatus('draft'); };
+    // Toggle: Aktif = dibuka, Nonaktif = draft. Aktif hanya boleh bila soal lengkap.
+    async function togglePublikasi() {
+        var t = pilihanTO();
+        if (!t) return;
+        if (t.status === 'dibuka') { await ubahStatus('draft'); return; }
+        var target = { PU: 10, PK: 20, PM: 20 };
+        try {
+            var j = await panggil({ aksi: 'admin_soal_list', tryout_id: t.id });
+            var soal = j.soal || [];
+            var kurang = [];
+            Object.keys(target).forEach(function (k) {
+                var ada = soal.filter(function (s) { return s.subtes === k && s.jawaban != null; }).length;
+                if (ada !== target[k]) kurang.push(k + ' ' + ada + '/' + target[k]);
+            });
+            if (kurang.length) {
+                pesanUmum('TO belum bisa diaktifkan. Soal lengkap dengan kunci belum sesuai: ' + kurang.join(', ') + '.', true);
+                return;
+            }
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+            return;
+        }
+        await ubahStatus('dibuka');
+    }
+    el('btn-toggle').onclick = function () { togglePublikasi(); };
     el('pilih-to').onchange = function () {
         tampilkanInfoTO(pilihanTO());
         muatSoal();
