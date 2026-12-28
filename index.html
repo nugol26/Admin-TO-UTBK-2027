@@ -212,15 +212,20 @@
         var s = await sb.auth.getSession();
         var session = s.data && s.data.session;
         if (!session) throw { error: 'belum_login', status: 401 };
-        var res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + session.access_token,
-                'apikey': SUPABASE_KEY
-            },
-            body: JSON.stringify(body)
-        });
+        var res;
+        try {
+            res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + session.access_token,
+                    'apikey': SUPABASE_KEY
+                },
+                body: JSON.stringify(body)
+            });
+        } catch (err) {
+            throw { error: 'jaringan_gagal', status: 0, detail: String(err && err.message || err) };
+        }
         var j = await res.json().catch(function () { return {}; });
         if (!res.ok) throw { error: j.error, status: res.status };
         return j;
@@ -520,7 +525,8 @@
         } catch (e) {
             if (e.error === 'belum_login') { await sb.auth.signOut(); tampilkanLogin(); return; }
             tampilkanLogin();
-            pesanUmum(teksError(e.error, e.status), true);
+            var detail = e && (e.detail || (e.message ? e.message : ''));
+            pesanUmum(teksError(e && e.error, e && e.status) + (detail ? ' Detail: ' + detail : ''), true);
         }
     }
 
