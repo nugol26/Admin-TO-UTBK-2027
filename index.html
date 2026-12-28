@@ -128,6 +128,12 @@
         </div>
     </div>
 
+    <!-- Peringatan sesi tidak aktif -->
+    <div id="banner-sesi" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-[58] border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone">
+        <div class="mb-2">Anda tidak aktif. Sesi akan berakhir dalam 1 menit jika tidak ada aktivitas.</div>
+        <button id="btn-tetap" type="button" class="min-h-[36px] px-4 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Tetap masuk</button>
+    </div>
+
     <!-- Pesan umum -->
     <div id="pesan-umum" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold"></div>
     <div id="sapaan" class="hidden px-1 text-base sm:text-lg font-extrabold text-nugol dark:text-nugol-bone"></div>
@@ -396,7 +402,7 @@
         muat();
     };
     el('btn-keluar').onclick = async function () {
-        await sb.auth.signOut();
+        await sb.auth.signOut({ scope: 'global' });
         tampilkanLogin();
     };
 
@@ -410,6 +416,9 @@
         el('sidebar').classList.add('hidden');
         el('btn-menu').classList.add('hidden');
         bukaMenu(false);
+        clearInterval(timerSesi);
+        timerSesi = null;
+        el('banner-sesi').classList.add('hidden');
         pesanUmum('');
     }
 
@@ -494,7 +503,24 @@
         }
         await ubahStatus('dibuka');
     }
-    el('btn-toggle').onclick = async function () { await togglePublikasi(); };
+    function tampilToggle(aktif) {
+        el('btn-toggle').setAttribute('aria-checked', aktif ? 'true' : 'false');
+        el('toggle-track').style.background = aktif ? '#1F3D2B' : '#C9BBA6';
+        el('toggle-knob').style.transform = aktif ? 'translateX(24px)' : 'translateX(0)';
+        el('toggle-label').textContent = aktif ? 'Aktif' : 'Nonaktif';
+    }
+    el('btn-toggle').onclick = async function () {
+        var tombol = el('btn-toggle');
+        if (tombol.dataset.sibuk === '1') return;
+        tombol.dataset.sibuk = '1';
+        tampilToggle(tombol.getAttribute('aria-checked') !== 'true');
+        try {
+            await togglePublikasi();
+        } finally {
+            tombol.dataset.sibuk = '0';
+            tampilkanInfoTO(pilihanTO());
+        }
+    };
 
     // ---------- Tanggal kadaluarsa ----------
     function keInputLokal(iso) {
@@ -923,6 +949,7 @@
             el('btn-menu').classList.remove('hidden');
             tampilView(viewAktif);
             cekPeran();
+            mulaiSesi();
             if (daftarTO.length) { muatSoal(); muatHasil(); }
             else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
         } catch (e) {
@@ -1052,6 +1079,35 @@
 
     el('btn-menu').onclick = function () { bukaMenu(true); };
     overlay.onclick = function () { bukaMenu(false); };
+
+    // ---------- Sesi: logout otomatis setelah 30 menit tanpa aktivitas ----------
+    var BATAS_MENIT = 30, PERINGATAN_MENIT = 29;
+    var lastAktif = Date.now();
+    var timerSesi = null;
+    function catatAktivitas() {
+        lastAktif = Date.now();
+        el('banner-sesi').classList.add('hidden');
+    }
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+        document.addEventListener(ev, function () { if (timerSesi) catatAktivitas(); }, { passive: true });
+    });
+    el('btn-tetap').onclick = catatAktivitas;
+    function mulaiSesi() {
+        lastAktif = Date.now();
+        clearInterval(timerSesi);
+        timerSesi = setInterval(async function () {
+            var menitDiam = (Date.now() - lastAktif) / 60000;
+            if (menitDiam >= BATAS_MENIT) {
+                clearInterval(timerSesi);
+                timerSesi = null;
+                await sb.auth.signOut();
+                tampilkanLogin();
+                pesanUmum('Sesi berakhir karena tidak ada aktivitas. Silakan masuk lagi.', true);
+            } else if (menitDiam >= PERINGATAN_MENIT) {
+                el('banner-sesi').classList.remove('hidden');
+            }
+        }, 15000);
+    }
 
     muat();
 })();
