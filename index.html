@@ -66,7 +66,7 @@
             <a href="#bagian-to" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Kelola TO</a>
             <a href="#bagian-buat" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Buat TO</a>
             <a href="#bagian-hasil" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Hasil</a>
-            <a href="#bagian-akun" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Akun admin</a>
+            <a id="nav-akun" href="#bagian-akun" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Akun admin</a>
         </nav>
     </aside>
 
@@ -713,6 +713,23 @@
     var emailSaya = '';
     function escAttr(s) { return esc(s).replace(/"/g, '&quot;'); }
 
+    // Cek peran admin: nama panggilan untuk sapaan, dan menu Akun admin hanya untuk admin_utama.
+    async function cekPeran() {
+        try {
+            var j = await panggil({ aksi: 'admin_saya' });
+            namaSaya = j.nama_panggilan || '';
+            setSapaan();
+            if (j.role === 'admin_utama') {
+                el('nav-akun').classList.remove('hidden');
+                muatAkun();
+            } else {
+                el('nav-akun').classList.add('hidden');
+                el('bagian-akun').classList.add('hidden');
+            }
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    }
     async function muatAkun() {
         var box = el('daftar-admin');
         try {
@@ -816,7 +833,7 @@
                 return;
             }
             pesanUmum('Profil disimpan.');
-            muatAkun();
+            cekPeran();
         } catch (e) {
             pesanUmum(teksError(e.error, e.status), true);
         } finally {
@@ -842,7 +859,7 @@
             el('sidebar').classList.remove('hidden');
             el('btn-menu').classList.remove('hidden');
             tampilView(viewAktif);
-            muatAkun();
+            cekPeran();
             if (daftarTO.length) { muatSoal(); muatHasil(); }
             else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
         } catch (e) {
