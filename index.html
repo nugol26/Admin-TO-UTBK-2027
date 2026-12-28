@@ -229,7 +229,7 @@
             <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Tempel satu atau banyak email, dipisah baris, koma, atau spasi. Nomor peserta dibuat otomatis. Email yang sudah terdaftar dilewati.</p>
             <textarea id="peserta-emails" rows="5" class="mt-3 w-full px-3 py-2 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-sm"></textarea>
             <button id="btn-tambah-peserta" type="button" class="mt-3 min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Tambah peserta</button>
-            <pre id="hasil-peserta" class="hidden mt-3 p-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg text-xs whitespace-pre-wrap"></pre>
+            <pre id="hasil-peserta" class="hidden mt-3 p-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg text-sm font-sans font-medium whitespace-pre-wrap"></pre>
         </div>
         <div>
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Daftar peserta</div>
@@ -758,7 +758,7 @@
             box.innerHTML = (j.peserta || []).map(function (p) {
                 var aktif = p.aktif === true;
                 return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-nugol-border dark:border-nugol-darkborder px-3 py-2">' +
-                    '<div><span class="font-bold">' + esc(p.email) + '</span> <span class="text-xs opacity-75">' + esc(p.nomor_peserta) + '</span></div>' +
+                    '<div><span class="font-bold">' + esc(p.email) + '</span> <span class="text-sm font-medium opacity-75">' + esc(p.nomor_peserta) + '</span></div>' +
                     '<button type="button" data-email="' + esc(p.email) + '" data-aktif="' + (aktif ? '0' : '1') + '" class="btn-peserta-aktif min-h-[36px] px-3 rounded-xl text-xs font-bold border border-nugol-border dark:border-nugol-darkborder bg-nugol-bone dark:bg-nugol-darkbg text-nugol dark:text-nugol-bone cursor-pointer">' +
                     (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>';
             }).join('') || '<div class="text-sm opacity-75">Belum ada peserta.</div>';
