@@ -45,10 +45,31 @@
             } catch (e) {}
         })();
     </script>
+    <style>
+        @keyframes naik { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .anim-masuk { animation: naik .35s ease-out both; }
+        @keyframes putar { to { transform: rotate(360deg); } }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; margin-right: 8px; vertical-align: -2px; animation: putar .7s linear infinite; }
+        section[id^="bagian-"], #bagian-login { scroll-margin-top: 1.5rem; }
+        @media (prefers-reduced-motion: reduce) { .anim-masuk { animation: none; } }
+    </style>
 </head>
 <body class="bg-nugol-bone text-nugol dark:bg-nugol-darkbg dark:text-nugol-bone antialiased min-h-[100dvh]">
 
-<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row gap-5">
+
+    <!-- Sidebar kiri (muncul setelah login) -->
+    <aside id="sidebar" class="hidden md:w-56 md:shrink-0 md:self-start">
+        <nav class="md:sticky md:top-6 flex md:flex-col gap-2 overflow-x-auto bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-3 shadow-sm">
+            <a href="#bagian-to" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Kelola TO</a>
+            <a href="#bagian-soal" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Soal TO</a>
+            <a href="#bagian-buat" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Buat TO</a>
+            <a href="#bagian-hasil" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Hasil</a>
+            <a href="#bagian-akun" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Akun admin</a>
+        </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 space-y-5">
 
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-3 bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-4 sm:p-5 shadow-sm">
@@ -221,6 +242,7 @@
         </div>
         <div id="isi"></div>
     </section>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -262,6 +284,7 @@
         box.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-50 border rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ' +
             (galat ? 'border-rose-300 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40'
                    : 'border-nugol-border dark:border-nugol-darkborder bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone');
+        naikkan(box);
         pesanTimer = setTimeout(function () { pesanUmum(''); }, galat ? 10000 : 5000);
     }
     var PESAN_ERROR = {
@@ -360,6 +383,7 @@
         el('btn-profil').hidden = true;
         el('sapaan').classList.add('hidden');
         el('menu-profil').classList.add('hidden');
+        el('sidebar').classList.add('hidden');
         pesanUmum('');
     }
 
@@ -444,7 +468,7 @@
         }
         await ubahStatus('dibuka');
     }
-    el('btn-toggle').onclick = function () { togglePublikasi(); };
+    el('btn-toggle').onclick = async function () { await togglePublikasi(); };
 
     // ---------- Tanggal kadaluarsa ----------
     function keInputLokal(iso) {
@@ -467,7 +491,7 @@
             pesanUmum(teksError(e.error, e.status), true);
         }
     }
-    el('btn-simpan-kadaluarsa').onclick = function () { simpanKadaluarsa(false); };
+    el('btn-simpan-kadaluarsa').onclick = async function () { await simpanKadaluarsa(false); };
     el('btn-kosong-kadaluarsa').onclick = function () { simpanKadaluarsa(true); };
     el('pilih-to').onchange = function () {
         tampilkanInfoTO(pilihanTO());
@@ -750,6 +774,7 @@
         el('profil-pw-baru').value = '';
         el('profil-pw-ulang').value = '';
         el('modal-profil').classList.remove('hidden');
+        naikkan(el('modal-profil').querySelector('div'));
     };
     el('btn-profil-batal').onclick = function () { el('modal-profil').classList.add('hidden'); };
     el('form-profil').onsubmit = async function (ev) {
@@ -809,6 +834,8 @@
             el('bagian-soal').classList.remove('hidden');
             el('bagian-hasil').classList.remove('hidden');
             el('bagian-akun').classList.remove('hidden');
+            el('sidebar').classList.remove('hidden');
+            ['sidebar', 'bagian-to', 'bagian-buat', 'bagian-soal', 'bagian-hasil', 'bagian-akun'].forEach(function (id) { naikkan(el(id)); });
             muatAkun();
             if (daftarTO.length) { muatSoal(); muatHasil(); }
             else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
@@ -832,14 +859,68 @@
         b.className = 'absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder';
         b.textContent = 'Lihat';
         b.onclick = function () {
+            if (!input.value) return;
             var tampil = input.type === 'password';
             input.type = tampil ? 'text' : 'password';
             b.textContent = tampil ? 'Sembunyikan' : 'Lihat';
         };
         wrap.appendChild(b);
+        var sync = function () {
+            var ada = input.value !== '';
+            b.disabled = !ada;
+            b.classList.toggle('opacity-40', !ada);
+            b.classList.toggle('cursor-not-allowed', !ada);
+            b.classList.toggle('cursor-pointer', ada);
+            if (!ada) { input.type = 'password'; b.textContent = 'Lihat'; }
+        };
+        input.addEventListener('input', sync);
+        input.addEventListener('focus', sync);
+        sync();
     }
     ['masuk-password', 'tambah-password', 'profil-pw-lama', 'profil-pw-baru', 'profil-pw-ulang'].forEach(function (id) {
         pasangMata(el(id));
+    });
+
+    // ---------- Animasi & status sibuk ----------
+    function naikkan(elemen) { elemen.classList.remove('anim-masuk'); void elemen.offsetWidth; elemen.classList.add('anim-masuk'); }
+    function sibuk(elemen, on) {
+        if (!elemen) return;
+        var sp = elemen.querySelector('.spinner');
+        if (on) {
+            elemen._dis = elemen.disabled;
+            elemen.disabled = true;
+            elemen.setAttribute('aria-busy', 'true');
+            if (!sp) { sp = document.createElement('span'); sp.className = 'spinner'; elemen.insertBefore(sp, elemen.firstChild); }
+        } else {
+            if (sp) sp.remove();
+            elemen.disabled = !!elemen._dis;
+            elemen.removeAttribute('aria-busy');
+        }
+    }
+    function dengan(elemen, fn) {
+        return async function (ev) {
+            sibuk(elemen, true);
+            try { await fn.call(this, ev); } finally { sibuk(elemen, false); }
+        };
+    }
+    ['btn-simpan-kadaluarsa', 'btn-buat', 'btn-toggle'].forEach(function (id) {
+        var b = el(id);
+        b.onclick = dengan(b, b.onclick);
+    });
+    el('form-masuk').onsubmit = dengan(el('btn-masuk'), el('form-masuk').onsubmit);
+    el('form-profil').onsubmit = dengan(el('btn-profil-simpan'), el('form-profil').onsubmit);
+    el('form-tambah-admin').onsubmit = dengan(el('form-tambah-admin').querySelector('button[type="submit"]'), el('form-tambah-admin').onsubmit);
+
+    // Sidebar: tandai menu yang sedang aktif
+    var NAV_AKTIF = 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'.split(' ');
+    var NAV_BIASA = 'text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder'.split(' ');
+    var linkNav = document.querySelectorAll('#sidebar .nav-link');
+    linkNav.forEach(function (a) {
+        a.addEventListener('click', function () {
+            linkNav.forEach(function (x) { x.classList.remove.apply(x.classList, NAV_AKTIF); x.classList.add.apply(x.classList, NAV_BIASA); });
+            a.classList.remove.apply(a.classList, NAV_BIASA);
+            a.classList.add.apply(a.classList, NAV_AKTIF);
+        });
     });
 
     muat();
