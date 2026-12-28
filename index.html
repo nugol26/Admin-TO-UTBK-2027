@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#1F3D2B">
-    <title>Admin · Hasil TO UTBK · Nugol</title>
+    <title>Admin · Nugol</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='4' y='4' width='92' height='92' rx='24' fill='%23FAF6F0' stroke='%231F3D2B' stroke-width='5'/%3E%3Crect x='13' y='13' width='74' height='74' rx='18' fill='%231F3D2B'/%3E%3Cpath d='M35 70V30H43.5L60.5 55.5V30H68V70H59.8L42.5 44V70H35Z' fill='%23FAF6F0'/%3E%3C/svg%3E">
     <style>
         @font-face { font-family: 'Inter'; src: url('./fonts/Inter-Regular.woff') format('woff'); font-weight: 400; font-style: normal; font-display: swap; }
@@ -13,8 +13,9 @@
         @font-face { font-family: 'Inter'; src: url('./fonts/Inter-Bold.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
         @font-face { font-family: 'Inter'; src: url('./fonts/Inter-ExtraBold.woff') format('woff'); font-weight: 800; font-style: normal; font-display: swap; }
         html, body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; transition: background-color 0.25s ease, color 0.25s ease; }
-        @media print { body { background: #fff !important; color: #000 !important; } .no-print { display: none !important; } }
+        input, select { font-size: 16px; }
     </style>
+    <link rel="stylesheet" href="./katex/katex.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -39,9 +40,8 @@
             }
         };
         (function () {
-            var THEME_STORAGE = 'nugol_to_utbk_theme';
             try {
-                if ((localStorage.getItem(THEME_STORAGE) || 'light') === 'dark') document.documentElement.classList.add('dark');
+                if ((localStorage.getItem('nugol_to_utbk_theme') || 'light') === 'dark') document.documentElement.classList.add('dark');
             } catch (e) {}
         })();
     </script>
@@ -60,70 +60,116 @@
             </svg>
             <div>
                 <div class="text-sm sm:text-base font-extrabold tracking-tight text-nugol dark:text-nugol-bone">Nugol - Nugas Online</div>
-                <div class="text-[11px] font-semibold text-nugol-sand-hover dark:text-nugol-sand">Panel Admin · Hasil TO</div>
+                <div class="text-[11px] font-semibold text-nugol-sand-hover dark:text-nugol-sand">Panel Admin</div>
             </div>
         </div>
-        <div class="flex items-center gap-2 no-print">
+        <div class="flex items-center gap-2">
             <button id="btn-theme" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone border border-nugol-sand/60 shadow-sm hover:bg-nugol-border dark:hover:bg-nugol-darkborder cursor-pointer">Tema</button>
+            <button id="btn-keluar" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover" hidden>Keluar</button>
         </div>
     </header>
 
-    <!-- Ringkasan & aksi -->
-    <section class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm">
+    <!-- Pesan umum -->
+    <div id="pesan-umum" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold"></div>
+
+    <!-- Login -->
+    <section id="bagian-login" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 shadow-sm text-center space-y-4">
+        <p class="text-sm font-medium text-nugol/80 dark:text-nugol-bone/80">Masuk dengan akun Google admin untuk mengelola TO.</p>
+        <button id="btn-masuk" type="button" class="min-h-[44px] px-6 py-2.5 rounded-2xl text-sm font-extrabold bg-nugol hover:bg-nugol-hover dark:bg-nugol-sand dark:hover:bg-nugol-sand-hover text-nugol-bone dark:text-nugol-darkbg cursor-pointer shadow-lg">Masuk dengan Google</button>
+    </section>
+
+    <!-- Kelola TO -->
+    <section id="bagian-to" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Tryout</div>
-                <h1 class="text-xl sm:text-2xl font-extrabold text-nugol dark:text-nugol-bone tracking-tight">TO-1</h1>
-                <p id="sub" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Memuat…</p>
+                <label for="pilih-to" class="sr-only">Pilih TO</label>
+                <select id="pilih-to" class="mt-1 min-h-[42px] px-3 rounded-xl text-base font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone"></select>
+                <div id="info-to" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-2"></div>
             </div>
-            <div id="bar" class="flex flex-wrap gap-2 no-print" hidden>
-                <button id="btn-muat" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Muat ulang</button>
-                <button id="btn-csv" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh CSV</button>
-                <button id="btn-keluar" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Keluar</button>
+            <div class="flex flex-wrap gap-2">
+                <button id="btn-dibuka" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buka TO</button>
+                <button id="btn-ditutup" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Tutup TO</button>
+                <button id="btn-draft" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Jadikan draft</button>
             </div>
         </div>
     </section>
 
-    <!-- Isi: tabel atau pesan -->
-    <div id="isi"></div>
+    <!-- Soal TO (baca saja) -->
+    <section id="bagian-soal" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Soal TO</div>
+                <p id="sub-soal" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1"></p>
+            </div>
+            <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div id="isi-soal" class="space-y-4"></div>
+    </section>
+
+    <!-- Buat TO baru -->
+    <section id="bagian-buat" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Buat TO baru</div>
+        <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75">TO baru dibuat dengan status draft. Soal diisi terpisah, lalu TO dibuka dari tombol di atas.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block text-sm font-semibold">ID TO
+                <input id="baru-id" type="text" placeholder="TO-2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold sm:col-span-2">Nama
+                <input id="baru-nama" type="text" placeholder="Tryout 2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block text-sm font-semibold">PU (detik)
+                <input id="baru-pu" type="number" min="1" value="480" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold">PK (detik)
+                <input id="baru-pk" type="number" min="1" value="1200" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold">PM (detik)
+                <input id="baru-pm" type="number" min="1" value="2550" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+        </div>
+        <div>
+            <button id="btn-buat" type="button" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buat TO</button>
+        </div>
+    </section>
+
+    <!-- Hasil peserta -->
+    <section id="bagian-hasil" class="hidden space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <p id="sub" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75"></p>
+            <div class="flex gap-2">
+                <button id="btn-muat" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Muat ulang</button>
+                <button id="btn-csv" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh CSV</button>
+            </div>
+        </div>
+        <div id="isi"></div>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./katex/katex.min.js"></script>
+<script src="./math-render.js"></script>
 <script>
 (function () {
     var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
     var SUPABASE_KEY = 'sb_publishable_zu2X57faYlOdC4TEDC0q6A_mKgHK51o';
-    var TO_ID = 'TO-1';
     var PAGE_URL = 'https://nugol26.github.io/Admin-TO-UTBK-2027/';
     var THEME_STORAGE = 'nugol_to_utbk_theme';
     var SUBTES = ['PU', 'PK', 'PM'];
 
     var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    var sub = document.getElementById('sub');
-    var isi = document.getElementById('isi');
-    var bar = document.getElementById('bar');
+    var el = function (id) { return document.getElementById(id); };
     var dataTerakhir = [];
+    var daftarTO = [];
 
-    // Tema: memakai kunci localStorage yang sama dengan halaman simulasi.
-    function terapkanTema(dark) {
-        document.documentElement.classList.toggle('dark', dark);
-    }
-    document.getElementById('btn-theme').onclick = function () {
-        var dark = !document.documentElement.classList.contains('dark');
-        terapkanTema(dark);
-        try { localStorage.setItem(THEME_STORAGE, dark ? 'dark' : 'light'); } catch (e) {}
-    };
-
-    var CLS_CARD = 'bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl shadow-sm';
-    var CLS_TH = 'px-4 py-3 text-left text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand whitespace-nowrap';
-    var CLS_TD = 'px-4 py-3 text-sm font-medium text-nugol dark:text-nugol-bone whitespace-nowrap border-t border-nugol-border dark:border-nugol-darkborder';
-
+    // ---------- Util ----------
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
             return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
     }
-
     function waktu(t) {
         if (!t) return '—';
         return new Date(t).toLocaleString('id-ID', {
@@ -131,48 +177,266 @@
             hour: '2-digit', minute: '2-digit'
         });
     }
-
-    function skorSubtes(subtes, kode) {
-        var s = subtes && subtes[kode];
-        if (!s) return null;
-        return { benar: s.benar, total: s.total };
+    function pesanUmum(teks, galat) {
+        var box = el('pesan-umum');
+        if (!teks) { box.classList.add('hidden'); box.textContent = ''; return; }
+        box.textContent = teks;
+        box.className = 'border rounded-2xl px-4 py-3 text-sm font-semibold ' +
+            (galat ? 'border-rose-300 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40'
+                   : 'border-nugol-border dark:border-nugol-darkborder bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone');
+    }
+    var PESAN_ERROR = {
+        bukan_admin: 'Akun ini bukan admin aktif.',
+        tidak_berwenang: 'Peran akunmu hanya bisa melihat, tidak bisa mengubah.',
+        tidak_aktif: 'Akun ini tidak aktif.',
+        belum_login: 'Sesi habis. Masuk lagi.',
+        status_tidak_valid: 'Status tidak valid.',
+        tryout_tidak_ditemukan: 'TO tidak ditemukan.',
+        gagal_ubah_status: 'Gagal mengubah status.',
+        id_tidak_valid: 'ID TO hanya boleh huruf, angka, dan tanda minus, 2 sampai 20 karakter.',
+        nama_kosong: 'Nama TO wajib diisi.',
+        subtes_kosong: 'Isi minimal satu subtes.',
+        kode_subtes_tidak_valid: 'Kode subtes harus PU, PK, atau PM.',
+        kode_subtes_ganda: 'Kode subtes tidak boleh dobel.',
+        durasi_tidak_valid: 'Durasi harus bilangan bulat lebih dari 0.',
+        id_sudah_ada: 'ID TO sudah dipakai.',
+        gagal_buat_tryout: 'Gagal membuat TO.',
+        gagal_buat_subtes: 'Gagal membuat subtes. TO tidak jadi dibuat.'
+    };
+    function teksError(kode, status) {
+        return PESAN_ERROR[kode] || ('Terjadi kesalahan (' + (kode || status) + ').');
     }
 
-    function totalBenar(subtes) {
-        if (!subtes) return null;
-        var t = 0;
-        SUBTES.forEach(function (k) { if (subtes[k]) t += subtes[k].benar; });
-        return t;
-    }
-
-    function pesan(html, kelas) {
-        isi.innerHTML = '<div class="' + CLS_CARD + ' p-6 text-sm font-medium ' + (kelas || 'text-nugol dark:text-nugol-bone') + '">' + html + '</div>';
-    }
-
-    function masukGoogle() {
-        sb.auth.signInWithOAuth({
-            provider: 'google',
-            options: { redirectTo: PAGE_URL }
+    // ---------- Panggil Edge Function ----------
+    async function panggil(body) {
+        var s = await sb.auth.getSession();
+        var session = s.data && s.data.session;
+        if (!session) throw { error: 'belum_login', status: 401 };
+        var res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + session.access_token,
+                'apikey': SUPABASE_KEY
+            },
+            body: JSON.stringify(body)
         });
+        var j = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw { error: j.error, status: res.status };
+        return j;
     }
 
+    // ---------- Tema & aksi umum ----------
+    el('btn-theme').onclick = function () {
+        var dark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', dark);
+        try { localStorage.setItem(THEME_STORAGE, dark ? 'dark' : 'light'); } catch (e) {}
+    };
+    el('btn-masuk').onclick = function () {
+        sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: PAGE_URL } });
+    };
+    el('btn-keluar').onclick = async function () {
+        await sb.auth.signOut();
+        tampilkanLogin();
+    };
+
+    function tampilkanLogin() {
+        el('bagian-login').classList.remove('hidden');
+        ['bagian-to', 'bagian-soal', 'bagian-buat', 'bagian-hasil'].forEach(function (id) { el(id).classList.add('hidden'); });
+        el('btn-keluar').hidden = true;
+        pesanUmum('');
+    }
+
+    // ---------- Daftar TO ----------
+    function tampilkanInfoTO(t) {
+        if (!t) { el('info-to').textContent = ''; return; }
+        var subs = (t.subtes || []).map(function (s) {
+            return s.kode + ' ' + Math.round(s.durasi_detik / 60 * 10) / 10 + ' mnt';
+        }).join(' · ');
+        var label = { draft: 'Draft', dibuka: 'Dibuka', ditutup: 'Ditutup' }[t.status] || t.status;
+        el('info-to').textContent = t.nama + ' · ' + label + ' · ' + subs +
+            (t.berjalan ? ' · ' + t.berjalan + ' peserta sedang mengerjakan' : '');
+    }
+
+    function pilihanTO() {
+        return daftarTO.find(function (t) { return t.id === el('pilih-to').value; });
+    }
+
+    async function muatDaftarTO(pilihId) {
+        var j = await panggil({ aksi: 'admin_tryout_list' });
+        daftarTO = j.tryouts || [];
+        var pilih = el('pilih-to');
+        pilih.innerHTML = daftarTO.map(function (t) {
+            return '<option value="' + esc(t.id) + '">' + esc(t.id) + ' · ' + esc(t.nama) + '</option>';
+        }).join('');
+        if (pilihId && daftarTO.some(function (t) { return t.id === pilihId; })) pilih.value = pilihId;
+        tampilkanInfoTO(pilihTO());
+        return daftarTO;
+    }
+
+    async function ubahStatus(status) {
+        var t = pilihanTO();
+        if (!t) return;
+        if (status === 'ditutup' && t.berjalan > 0) {
+            var ya = confirm('Ada ' + t.berjalan + ' peserta yang sedang mengerjakan TO ini.\n' +
+                'Menutup TO akan membuat soal tidak bisa dimuat bagi mereka. Lanjutkan?');
+            if (!ya) return;
+        }
+        try {
+            await panggil({ aksi: 'admin_tryout_status', tryout_id: t.id, status: status });
+            pesanUmum('Status ' + t.id + ' diubah menjadi ' + status + '.');
+            await muatDaftarTO(t.id);
+            muatHasil();
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    }
+
+    el('btn-dibuka').onclick = function () { ubahStatus('dibuka'); };
+    el('btn-ditutup').onclick = function () { ubahStatus('ditutup'); };
+    el('btn-draft').onclick = function () { ubahStatus('draft'); };
+    el('pilih-to').onchange = function () {
+        tampilkanInfoTO(pilihanTO());
+        muatSoal();
+        muatHasil();
+    };
+
+    // ---------- Soal TO (baca saja) ----------
+    var subtesAktif = 'PU';
+    var soalTerakhir = [];
+    var LABEL_TIPE = { pg: 'Pilihan ganda', pgk: 'PG kompleks', kuant: 'Kuantitatif', bs: 'Benar/Salah', isian: 'Isian' };
+    var HURUF = ['A', 'B', 'C', 'D', 'E'];
+
+    function renderMath(teks) {
+        if (window.formatMathHtml) return window.formatMathHtml(teks || '', true);
+        return esc(teks);
+    }
+
+    function kartuSoal(s) {
+        var k = s.konten || {};
+        var opsi = k.options || [];
+        var h = '<article class="rounded-2xl border border-nugol-border dark:border-nugol-darkborder p-4 space-y-3">';
+        h += '<div class="flex flex-wrap items-center gap-2 text-xs font-bold">' +
+            '<span class="font-mono">' + esc(s.subtes) + '-' + esc(s.nomor) + '</span>' +
+            '<span>· ' + esc(LABEL_TIPE[s.tipe] || s.tipe) + '</span>' +
+            (k.topic ? '<span>· ' + esc(k.topic) + '</span>' : '') + '</div>';
+        if (k.passage) {
+            h += '<div class="text-sm bg-nugol-bone/60 dark:bg-nugol-darkbg/60 rounded-xl p-3">' +
+                '<div class="font-bold text-xs mb-1">' + esc(k.passageTitle || 'Bacaan') + '</div>' +
+                renderMath(k.passage) + '</div>';
+        }
+        h += '<div class="text-sm leading-relaxed">' + renderMath(k.text) + '</div>';
+
+        if (s.tipe === 'bs') {
+            h += '<ol class="text-sm space-y-1 list-none">';
+            (k.statements || []).forEach(function (st, i) {
+                var benar = (s.jawaban || [])[i];
+                h += '<li>' + (i + 1) + '. ' + renderMath(st.text) +
+                    ' <span class="font-extrabold">[' + (benar ? 'B' : 'S') + ']</span></li>';
+            });
+            h += '</ol>';
+        } else if (opsi.length) {
+            h += '<ol class="text-sm space-y-1 list-none">';
+            opsi.forEach(function (o, i) {
+                var kunci = Number(s.jawaban) === i;
+                h += '<li class="' + (kunci ? 'font-extrabold' : '') + '">' + HURUF[i] + '. ' + renderMath(o) +
+                    (kunci ? ' <span class="text-xs">(kunci)</span>' : '') + '</li>';
+            });
+            h += '</ol>';
+        }
+
+        var kunciTeks = '—';
+        if (s.tipe === 'isian') kunciTeks = s.jawaban == null ? '—' : esc(s.jawaban);
+        else if (s.tipe === 'bs') kunciTeks = 'lihat tanda [B]/[S] di atas';
+        else if (s.jawaban != null && opsi.length) kunciTeks = HURUF[Number(s.jawaban)] || '—';
+        h += '<div class="text-sm"><span class="font-bold">Kunci:</span> ' + kunciTeks + '</div>';
+
+        if (s.pembahasan) {
+            h += '<details class="text-sm"><summary class="cursor-pointer font-bold">Pembahasan</summary>' +
+                '<div class="mt-2">' + renderMath(s.pembahasan) + '</div></details>';
+        }
+        return h + '</article>';
+    }
+
+    function renderTabSoal() {
+        var hitung = {};
+        SUBTES.forEach(function (k) {
+            hitung[k] = soalTerakhir.filter(function (s) { return s.subtes === k; }).length;
+        });
+        el('tab-subtes').innerHTML = SUBTES.map(function (k) {
+            var aktif = k === subtesAktif;
+            return '<button type="button" data-subtes="' + k + '" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold cursor-pointer ' +
+                (aktif ? 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'
+                       : 'bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone') +
+                '">' + k + ' (' + hitung[k] + ')</button>';
+        }).join('');
+        el('sub-soal').textContent = soalTerakhir.length + ' soal · tampilan hanya baca';
+        var daftar = soalTerakhir.filter(function (s) { return s.subtes === subtesAktif; });
+        el('isi-soal').innerHTML = daftar.length
+            ? daftar.map(kartuSoal).join('')
+            : '<div class="text-sm font-medium">Belum ada soal untuk subtes ini.</div>';
+    }
+
+    async function muatSoal() {
+        var t = pilihanTO();
+        if (!t) return;
+        el('sub-soal').textContent = 'Memuat soal…';
+        try {
+            var j = await panggil({ aksi: 'admin_soal_list', tryout_id: t.id });
+            soalTerakhir = j.soal || [];
+            renderTabSoal();
+        } catch (e) {
+            el('sub-soal').textContent = '';
+            el('isi-soal').innerHTML = '';
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    }
+
+    el('tab-subtes').onclick = function (ev) {
+        var b = ev.target.closest('button[data-subtes]');
+        if (!b) return;
+        subtesAktif = b.getAttribute('data-subtes');
+        renderTabSoal();
+    };
+
+    // ---------- Buat TO baru ----------
+    el('btn-buat').onclick = async function () {
+        var subtes = SUBTES.map(function (kode) {
+            return { kode: kode, durasi_detik: Number(el('baru-' + kode.toLowerCase()).value) };
+        });
+        try {
+            await panggil({
+                aksi: 'admin_tryout_buat',
+                id: el('baru-id').value,
+                nama: el('baru-nama').value,
+                subtes: subtes
+            });
+            var idBaru = el('baru-id').value.trim();
+            el('baru-id').value = '';
+            el('baru-nama').value = '';
+            pesanUmum('TO ' + idBaru + ' dibuat dengan status draft.');
+            await muatDaftarTO(idBaru);
+            muatHasil();
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    };
+
+    // ---------- Hasil peserta ----------
     function render(rows) {
         dataTerakhir = rows;
         if (!rows.length) {
-            pesan('Belum ada peserta yang memulai TO ini.');
+            el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada peserta yang memulai TO ini.</div>';
             return;
         }
+        var CLS_CARD = 'bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl shadow-sm';
+        var CLS_TH = 'px-4 py-3 text-left text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand whitespace-nowrap';
+        var CLS_TD = 'px-4 py-3 text-sm font-medium text-nugol dark:text-nugol-bone whitespace-nowrap border-t border-nugol-border dark:border-nugol-darkborder';
         var h = '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="bg-nugol-bone/60 dark:bg-nugol-darkbg/60"><tr>' +
-            '<th class="' + CLS_TH + '">No. peserta</th>' +
-            '<th class="' + CLS_TH + '">Email</th>' +
-            '<th class="' + CLS_TH + '">Status</th>' +
-            '<th class="' + CLS_TH + '">Mulai</th>' +
-            '<th class="' + CLS_TH + '">Selesai</th>' +
-            '<th class="' + CLS_TH + '">PU</th>' +
-            '<th class="' + CLS_TH + '">PK</th>' +
-            '<th class="' + CLS_TH + '">PM</th>' +
-            '<th class="' + CLS_TH + '">Total benar</th>' +
-            '</tr></thead><tbody>';
+            '<th class="' + CLS_TH + '">No. peserta</th><th class="' + CLS_TH + '">Email</th><th class="' + CLS_TH + '">Status</th>' +
+            '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
+            '<th class="' + CLS_TH + '">PU</th><th class="' + CLS_TH + '">PK</th><th class="' + CLS_TH + '">PM</th>' +
+            '<th class="' + CLS_TH + '">Total benar</th></tr></thead><tbody>';
         rows.forEach(function (r) {
             var badge = r.status === 'selesai'
                 ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Selesai</span>'
@@ -183,68 +447,34 @@
                 '<td class="' + CLS_TD + '">' + badge + '</td>' +
                 '<td class="' + CLS_TD + '">' + waktu(r.mulai_at) + '</td>' +
                 '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>';
+            var total = 0, adaSubtes = !!r.subtes;
             SUBTES.forEach(function (k) {
-                var s = skorSubtes(r.subtes, k);
+                var s = r.subtes && r.subtes[k];
+                if (s) total += s.benar;
                 h += '<td class="' + CLS_TD + ' font-mono">' + (s ? s.benar + ' / ' + s.total : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td>';
             });
-            var tb = totalBenar(r.subtes);
-            h += '<td class="' + CLS_TD + ' font-mono font-extrabold">' + (tb == null ? '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>' : tb) + '</td>' +
-                '</tr>';
+            h += '<td class="' + CLS_TD + ' font-mono font-extrabold">' + (adaSubtes ? total : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td></tr>';
         });
         h += '</tbody></table></div>';
-        isi.innerHTML = h;
+        el('isi').innerHTML = h;
     }
 
-    async function muat() {
-        var s = await sb.auth.getSession();
-        var session = s.data && s.data.session;
-
-        if (!session) {
-            sub.textContent = 'Belum login. Masuk dengan akun Google admin.';
-            bar.hidden = true;
-            pesan('<button id="btn-masuk" type="button" class="min-h-[44px] px-6 py-2.5 rounded-2xl text-sm font-extrabold bg-nugol hover:bg-nugol-hover dark:bg-nugol-sand dark:hover:bg-nugol-sand-hover text-nugol-bone dark:text-nugol-darkbg cursor-pointer shadow-lg">Masuk dengan Google</button>');
-            document.getElementById('btn-masuk').onclick = masukGoogle;
-            return;
-        }
-
-        bar.hidden = false;
-        sub.textContent = 'Memuat data…';
-        isi.innerHTML = '';
-
-        var res, j = {};
+    async function muatHasil() {
+        var t = pilihanTO();
+        if (!t) return;
+        el('sub').textContent = 'Memuat data…';
         try {
-            res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': 'Bearer ' + session.access_token,
-                    'apikey': SUPABASE_KEY
-                },
-                body: JSON.stringify({ aksi: 'admin_daftar', tryout_id: TO_ID })
-            });
-            j = await res.json().catch(function () { return {}; });
+            var j = await panggil({ aksi: 'admin_daftar', tryout_id: t.id });
+            el('sub').textContent = j.peserta.length + ' percobaan · dimuat ' + waktu(new Date().toISOString());
+            render(j.peserta);
         } catch (e) {
-            sub.textContent = '';
-            pesan('Gagal terhubung ke server. Coba muat ulang.', 'text-rose-700 dark:text-rose-300');
-            return;
+            el('sub').textContent = '';
+            el('isi').innerHTML = '';
+            pesanUmum(teksError(e.error, e.status), true);
         }
-
-        if (!res.ok) {
-            sub.textContent = '';
-            if (j.error === 'bukan_admin' || j.error === 'tidak_aktif') {
-                pesan('Akun <b>' + esc(session.user.email) + '</b> bukan admin aktif. Hubungi pengelola.', 'text-rose-700 dark:text-rose-300');
-            } else if (j.error === 'belum_login') {
-                await sb.auth.signOut();
-                muat();
-            } else {
-                pesan('Gagal memuat: ' + esc(j.error || res.status), 'text-rose-700 dark:text-rose-300');
-            }
-            return;
-        }
-
-        sub.textContent = j.peserta.length + ' percobaan · dimuat ' + waktu(new Date().toISOString());
-        render(j.peserta);
     }
+
+    el('btn-muat').onclick = muatHasil;
 
     function unduhCsv() {
         if (!dataTerakhir.length) return;
@@ -252,28 +482,47 @@
         var baris = [kepala.join(',')];
         dataTerakhir.forEach(function (r) {
             var kolom = [r.nomor_peserta, r.email, r.status, r.mulai_at || '', r.selesai_at || ''];
+            var total = 0;
             SUBTES.forEach(function (k) {
-                var s = skorSubtes(r.subtes, k);
+                var s = r.subtes && r.subtes[k];
+                if (s) total += s.benar;
                 kolom.push(s ? s.benar : '', s ? s.total : '');
             });
-            var tb = totalBenar(r.subtes);
-            kolom.push(tb == null ? '' : tb);
+            kolom.push(r.subtes ? total : '');
             baris.push(kolom.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
         });
         var blob = new Blob(['\uFEFF' + baris.join('\n')], { type: 'text/csv;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'hasil-' + TO_ID + '.csv';
+        a.download = 'hasil-' + (pilihanTO() ? pilihanTO().id : 'to') + '.csv';
         a.click();
         URL.revokeObjectURL(a.href);
     }
+    el('btn-csv').onclick = unduhCsv;
 
-    document.getElementById('btn-muat').onclick = muat;
-    document.getElementById('btn-csv').onclick = unduhCsv;
-    document.getElementById('btn-keluar').onclick = async function () {
-        await sb.auth.signOut();
-        muat();
-    };
+    // ---------- Mulai ----------
+    async function muat() {
+        var s = await sb.auth.getSession();
+        if (!s.data || !s.data.session) {
+            tampilkanLogin();
+            return;
+        }
+        el('bagian-login').classList.add('hidden');
+        el('btn-keluar').hidden = false;
+        try {
+            await muatDaftarTO();
+            el('bagian-to').classList.remove('hidden');
+            el('bagian-buat').classList.remove('hidden');
+            el('bagian-soal').classList.remove('hidden');
+            el('bagian-hasil').classList.remove('hidden');
+            if (daftarTO.length) { muatSoal(); muatHasil(); }
+            else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
+        } catch (e) {
+            if (e.error === 'belum_login') { await sb.auth.signOut(); tampilkanLogin(); return; }
+            tampilkanLogin();
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    }
 
     muat();
 })();
