@@ -179,6 +179,15 @@
                     <span id="toggle-label" class="text-sm font-extrabold">Nonaktif</span>
                 </button>
             </div>
+            <form id="form-ubah-to" class="w-full pt-4 border-t border-nugol-border dark:border-nugol-darkborder space-y-3">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Nama dan durasi</div>
+                <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75">Bisa diubah saat TO tidak dibuka. Durasi yang diubah berlaku untuk percobaan baru.</p>
+                <label class="block text-sm font-semibold">Nama TO
+                    <input id="ubah-nama" type="text" maxlength="60" required class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <div id="ubah-subtes" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                <button id="btn-simpan-ubah" type="submit" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Simpan nama dan durasi</button>
+            </form>
         </div>
         <div id="tab-soal" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -345,6 +354,12 @@
         gagal_ubah_status: 'Gagal mengubah status.',
         id_tidak_valid: 'ID TO hanya boleh huruf, angka, dan tanda minus, 2 sampai 20 karakter.',
         nama_kosong: 'Nama TO wajib diisi.',
+        nama_tidak_valid: 'Nama TO maksimal 60 karakter.',
+        to_sedang_dibuka: 'TO sedang dibuka. Tutup dulu untuk mengubah nama atau durasi.',
+        subtes_tidak_lengkap: 'Durasi semua subtes harus diisi.',
+        gagal_ubah_tryout: 'Gagal menyimpan nama TO.',
+        gagal_ubah_subtes: 'Gagal menyimpan durasi subtes.',
+        gagal_baca_subtes: 'Gagal membaca subtes.',
         subtes_kosong: 'Isi minimal satu subtes.',
         kode_subtes_tidak_valid: 'Kode subtes harus PU, PK, atau PM.',
         kode_subtes_ganda: 'Kode subtes tidak boleh dobel.',
@@ -432,6 +447,7 @@
         el('toggle-knob').style.transform = aktif ? 'translateX(24px)' : 'translateX(0)';
         el('toggle-label').textContent = aktif ? 'Aktif' : 'Nonaktif';
         el('kadaluarsa-to').value = t && t.kadaluarsa_at ? keInputLokal(t.kadaluarsa_at) : '';
+        renderFormUbah(t);
         if (!t) { el('info-to').textContent = ''; return; }
         var subs = (t.subtes || []).map(function (s) {
             return s.kode + ' ' + Math.round(s.durasi_detik / 60 * 10) / 10 + ' mnt';
@@ -444,6 +460,33 @@
     function pilihanTO() {
         return daftarTO.find(function (t) { return t.id === el('pilih-to').value; });
     }
+
+    // ---------- Ubah nama dan durasi TO ----------
+    function renderFormUbah(t) {
+        var kunci = !t || t.status === 'dibuka';
+        el('ubah-nama').value = t ? t.nama : '';
+        el('ubah-subtes').innerHTML = t ? (t.subtes || []).map(function (s) {
+            return '<label class="block text-sm font-semibold">' + esc(s.kode) + ' (menit)' +
+                '<input type="number" min="0.5" step="0.5" required data-kode="' + esc(s.kode) + '" value="' + (s.durasi_detik / 60) + '" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder"></label>';
+        }).join('') : '';
+        Array.from(el('form-ubah-to').elements).forEach(function (x) { x.disabled = kunci; });
+        el('btn-simpan-ubah').textContent = t && t.status === 'dibuka' ? 'Tutup TO dulu untuk mengubah' : 'Simpan nama dan durasi';
+    }
+    el('form-ubah-to').onsubmit = dengan(el('btn-simpan-ubah'), async function (ev) {
+        ev.preventDefault();
+        var t = pilihanTO();
+        if (!t || t.status === 'dibuka') return;
+        var subtes = Array.from(el('ubah-subtes').querySelectorAll('input')).map(function (i) {
+            return { kode: i.getAttribute('data-kode'), durasi_detik: Math.round(Number(i.value) * 60) };
+        });
+        try {
+            await panggil({ aksi: 'admin_tryout_ubah', tryout_id: t.id, nama: el('ubah-nama').value.trim(), subtes: subtes });
+            pesanUmum('Nama dan durasi TO disimpan.');
+            await muatDaftarTO(t.id);
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+    });
 
     async function muatDaftarTO(pilihId) {
         var j = await panggil({ aksi: 'admin_tryout_list' });
