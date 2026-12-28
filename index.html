@@ -66,11 +66,47 @@
         <div class="flex items-center gap-2">
             <button id="btn-theme" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone border border-nugol-sand/60 shadow-sm hover:bg-nugol-border dark:hover:bg-nugol-darkborder cursor-pointer">Tema</button>
             <button id="btn-keluar" type="button" class="h-9 px-3.5 rounded-full text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover" hidden>Keluar</button>
+            <div class="relative">
+                <button id="btn-profil" type="button" hidden aria-label="Profil admin" class="h-9 w-9 rounded-full text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">?</button>
+                <div id="menu-profil" class="hidden absolute right-0 mt-2 w-44 rounded-2xl border border-nugol-border dark:border-nugol-darkborder bg-nugol-card dark:bg-nugol shadow-xl p-1 z-50">
+                    <button id="btn-profil-edit" type="button" class="w-full text-left px-3 py-2 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder cursor-pointer">Edit profil</button>
+                </div>
+            </div>
         </div>
     </header>
 
+    <!-- Modal Edit profil -->
+    <div id="modal-profil" class="hidden fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
+        <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder p-6 shadow-xl">
+            <div class="text-lg font-extrabold text-nugol dark:text-nugol-bone mb-4">Edit profil</div>
+            <form id="form-profil" class="space-y-3">
+                <label class="block text-sm font-semibold">Nama panggilan (maks. 30 karakter)
+                    <input id="profil-nama" type="text" maxlength="30" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <label class="block text-sm font-semibold">Email
+                    <input id="profil-email" type="email" required class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <label class="block text-sm font-semibold">Password lama <span class="font-normal">(wajib jika mengubah email atau password)</span>
+                    <input id="profil-pw-lama" type="password" autocomplete="current-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <label class="block text-sm font-semibold">Password baru <span class="font-normal">(kosongkan jika tidak diubah, min. 10 karakter)</span>
+                    <input id="profil-pw-baru" type="password" minlength="10" autocomplete="new-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <label class="block text-sm font-semibold">Ulangi password baru
+                    <input id="profil-pw-ulang" type="password" autocomplete="new-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </label>
+                <p class="text-xs font-medium opacity-75">Jika email diubah, Anda akan diminta login ulang.</p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button id="btn-profil-batal" type="button" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Batal</button>
+                    <button id="btn-profil-simpan" type="submit" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Pesan umum -->
     <div id="pesan-umum" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold"></div>
+    <div id="sapaan" class="hidden px-1 text-base sm:text-lg font-extrabold text-nugol dark:text-nugol-bone"></div>
 
     <!-- Login -->
     <section id="bagian-login" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 shadow-sm text-center space-y-4">
@@ -172,18 +208,6 @@
                 <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Tambah admin</button>
             </form>
         </details>
-        <details class="group">
-            <summary class="min-h-[40px] flex items-center cursor-pointer select-none text-sm font-extrabold text-nugol dark:text-nugol-bone list-none">Ganti password saya</summary>
-            <form id="form-ganti-password" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                <label class="block text-sm font-semibold">Password baru (min. 10 karakter)
-                    <input id="ganti-password" type="password" minlength="10" required autocomplete="new-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-                </label>
-                <label class="block text-sm font-semibold">Ulangi password baru
-                    <input id="ganti-password2" type="password" minlength="10" required autocomplete="new-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-                </label>
-                <button type="submit" class="min-h-[42px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Simpan password</button>
-            </form>
-        </details>
     </section>
 
     <!-- Hasil peserta -->
@@ -242,6 +266,11 @@
     }
     var PESAN_ERROR = {
         bukan_admin: 'Akun ini bukan admin aktif.',
+        password_lama_salah: 'Password lama tidak sesuai.',
+        password_lama_wajib: 'Isi password lama untuk mengubah email atau password.',
+        email_sudah_dipakai: 'Email ini sudah dipakai akun lain.',
+        nama_terlalu_panjang: 'Nama panggilan maksimal 30 karakter.',
+        gagal_simpan_profil: 'Gagal menyimpan profil.',
         admin_sudah_ada: 'Email ini sudah terdaftar sebagai admin.',
         email_tidak_valid: 'Format email tidak valid.',
         password_terlalu_pendek: 'Password minimal 10 karakter.',
@@ -328,6 +357,9 @@
         el('bagian-login').classList.remove('hidden');
         ['bagian-to', 'bagian-soal', 'bagian-buat', 'bagian-hasil', 'bagian-akun'].forEach(function (id) { el(id).classList.add('hidden'); });
         el('btn-keluar').hidden = true;
+        el('btn-profil').hidden = true;
+        el('sapaan').classList.add('hidden');
+        el('menu-profil').classList.add('hidden');
         pesanUmum('');
     }
 
@@ -652,6 +684,9 @@
         try {
             var j = await panggil({ aksi: 'admin_akun_daftar' });
             var daftar = j.admins || [];
+            var saya = daftar.find(function (a) { return a.email === emailSaya; });
+            namaSaya = saya && saya.nama_panggilan ? saya.nama_panggilan : '';
+            setSapaan();
             box.innerHTML = daftar.map(function (a) {
                 var saya = a.email === emailSaya;
                 var aktif = a.aktif === true;
@@ -696,17 +731,61 @@
         }
     };
 
-    el('form-ganti-password').onsubmit = async function (ev) {
+
+    // ---------- Profil & sapaan ----------
+    var namaSaya = '';
+    function setSapaan() {
+        var nama = namaSaya || (emailSaya.split(/[.@]/)[0] || '');
+        nama = nama.charAt(0).toUpperCase() + nama.slice(1);
+        el('sapaan').textContent = 'Hallo ' + nama + ', Welcome Back n Let\'s Party';
+        el('sapaan').classList.remove('hidden');
+        el('btn-profil').textContent = (nama.charAt(0) || '?').toUpperCase();
+    }
+    el('btn-profil').onclick = function () { el('menu-profil').classList.toggle('hidden'); };
+    el('btn-profil-edit').onclick = function () {
+        el('menu-profil').classList.add('hidden');
+        el('profil-nama').value = namaSaya;
+        el('profil-email').value = emailSaya;
+        el('profil-pw-lama').value = '';
+        el('profil-pw-baru').value = '';
+        el('profil-pw-ulang').value = '';
+        el('modal-profil').classList.remove('hidden');
+    };
+    el('btn-profil-batal').onclick = function () { el('modal-profil').classList.add('hidden'); };
+    el('form-profil').onsubmit = async function (ev) {
         ev.preventDefault();
-        var a = el('ganti-password').value;
-        var b = el('ganti-password2').value;
-        if (a !== b) { pesanUmum('Kedua password tidak sama.', true); return; }
+        var nama = el('profil-nama').value.trim();
+        var emailBaru = el('profil-email').value.trim().toLowerCase();
+        var pwLama = el('profil-pw-lama').value;
+        var pwBaru = el('profil-pw-baru').value;
+        var gantiEmail = emailBaru !== emailSaya;
+        var gantiPw = pwBaru !== '';
+        if (gantiPw && pwBaru !== el('profil-pw-ulang').value) {
+            pesanUmum('Password baru dan ulangannya tidak sama.', true);
+            return;
+        }
+        if ((gantiEmail || gantiPw) && !pwLama) {
+            pesanUmum('Isi password lama untuk mengubah email atau password.', true);
+            return;
+        }
+        var body = { aksi: 'admin_akun_profil', nama_panggilan: nama, password_lama: pwLama, password_baru: gantiPw ? pwBaru : '' };
+        if (gantiEmail) body.email_baru = emailBaru;
+        el('btn-profil-simpan').disabled = true;
         try {
-            await panggil({ aksi: 'admin_akun_ganti_password', password_baru: a });
-            el('form-ganti-password').reset();
-            pesanUmum('Password berhasil diganti.');
+            var j = await panggil(body);
+            el('modal-profil').classList.add('hidden');
+            if (j.login_ulang) {
+                await sb.auth.signOut();
+                tampilkanLogin();
+                pesanUmum('Email atau password sudah berubah. Silakan login ulang.');
+                return;
+            }
+            pesanUmum('Profil disimpan.');
+            muatAkun();
         } catch (e) {
             pesanUmum(teksError(e.error, e.status), true);
+        } finally {
+            el('btn-profil-simpan').disabled = false;
         }
     };
 
@@ -719,6 +798,7 @@
         }
         el('bagian-login').classList.add('hidden');
         el('btn-keluar').hidden = false;
+        el('btn-profil').hidden = false;
         emailSaya = (s.data.session.user.email || '').toLowerCase();
         pesanUmum('Memuat data…');
         try {
@@ -739,6 +819,28 @@
             pesanUmum(teksError(e && e.error, e && e.status) + (detail ? ' Detail: ' + detail : ''), true);
         }
     }
+
+    // ---------- Tampilkan / sembunyikan password ----------
+    function pasangMata(input) {
+        var wrap = document.createElement('div');
+        wrap.className = 'relative';
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        input.classList.add('pr-16');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-xs font-bold cursor-pointer text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder';
+        b.textContent = 'Lihat';
+        b.onclick = function () {
+            var tampil = input.type === 'password';
+            input.type = tampil ? 'text' : 'password';
+            b.textContent = tampil ? 'Sembunyikan' : 'Lihat';
+        };
+        wrap.appendChild(b);
+    }
+    ['masuk-password', 'tambah-password', 'profil-pw-lama', 'profil-pw-baru', 'profil-pw-ulang'].forEach(function (id) {
+        pasangMata(el(id));
+    });
 
     muat();
 })();
