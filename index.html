@@ -275,7 +275,7 @@
             return '<option value="' + esc(t.id) + '">' + esc(t.id) + ' · ' + esc(t.nama) + '</option>';
         }).join('');
         if (pilihId && daftarTO.some(function (t) { return t.id === pilihId; })) pilih.value = pilihId;
-        tampilkanInfoTO(pilihTO());
+        tampilkanInfoTO(pilihanTO());
         return daftarTO;
     }
 
