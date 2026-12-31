@@ -756,6 +756,17 @@
     };
 
     // ---------- Hasil peserta ----------
+    // Progres mikrocek dan remedial per percobaan. Null atau tidak_perlu ditampilkan sebagai strip.
+    function labelProgres(nilai) {
+        var gaya = {
+            selesai: 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg',
+            belum: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200'
+        };
+        var teks = { selesai: 'Selesai', belum: 'Belum' };
+        if (!nilai || nilai === 'tidak_perlu') return '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>';
+        return '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + gaya[nilai] + '">' + teks[nilai] + '</span>';
+    }
+
     function render(rows) {
         dataTerakhir = rows;
         if (!rows.length) {
@@ -768,6 +779,7 @@
         var h = '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="bg-nugol-bone/60 dark:bg-nugol-darkbg/60"><tr>' +
             '<th class="' + CLS_TH + '">No. peserta</th><th class="' + CLS_TH + '">Email</th><th class="' + CLS_TH + '">Status</th>' +
             '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
+            '<th class="' + CLS_TH + '">Mikrocek</th><th class="' + CLS_TH + '">Remedial</th>' +
             '<th class="' + CLS_TH + '">PU</th><th class="' + CLS_TH + '">PK</th><th class="' + CLS_TH + '">PM</th>' +
             '<th class="' + CLS_TH + '">Total benar</th></tr></thead><tbody>';
         rows.forEach(function (r) {
@@ -779,7 +791,9 @@
                 '<td class="' + CLS_TD + '">' + esc(r.email) + '</td>' +
                 '<td class="' + CLS_TD + '">' + badge + '</td>' +
                 '<td class="' + CLS_TD + '">' + waktu(r.mulai_at) + '</td>' +
-                '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>';
+                '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>' +
+                '<td class="' + CLS_TD + '">' + labelProgres(r.mikrocek) + '</td>' +
+                '<td class="' + CLS_TD + '">' + labelProgres(r.remedial) + '</td>';
             var total = 0, adaSubtes = !!r.subtes;
             SUBTES.forEach(function (k) {
                 var s = r.subtes && r.subtes[k];
