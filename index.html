@@ -1231,7 +1231,7 @@
         lastAktif = Date.now();
         el('banner-sesi').classList.add('hidden');
     }
-    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+    ['pointerdown', 'keydown', 'scroll', 'touchstart', 'mousemove', 'wheel'].forEach(function (ev) {
         document.addEventListener(ev, function () { if (timerSesi) catatAktivitas(); }, { passive: true });
     });
     el('btn-tetap').onclick = catatAktivitas;
