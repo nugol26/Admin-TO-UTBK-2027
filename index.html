@@ -773,10 +773,24 @@
             el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada peserta yang memulai TO ini.</div>';
             return;
         }
+        var hitung = { selesai: 0, berjalan: 0, mikrocekBelum: 0, remedialBelum: 0 };
+        rows.forEach(function (r) {
+            if (r.status === 'selesai') hitung.selesai += 1; else hitung.berjalan += 1;
+            if (r.mikrocek === 'belum') hitung.mikrocekBelum += 1;
+            if (r.remedial === 'belum') hitung.remedialBelum += 1;
+        });
+        var CLS_PIL = 'px-3 py-1.5 rounded-full text-xs font-bold border border-nugol-border dark:border-nugol-darkborder bg-nugol-bone dark:bg-nugol-darkbg';
+        var ringkas = '<div class="flex flex-wrap gap-2 mb-3">' +
+            '<span class="' + CLS_PIL + '">' + rows.length + ' percobaan</span>' +
+            '<span class="' + CLS_PIL + '">' + hitung.selesai + ' selesai</span>' +
+            (hitung.berjalan ? '<span class="' + CLS_PIL + '">' + hitung.berjalan + ' berjalan</span>' : '') +
+            (hitung.mikrocekBelum ? '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200">' + hitung.mikrocekBelum + ' belum mikrocek</span>' : '') +
+            (hitung.remedialBelum ? '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200">' + hitung.remedialBelum + ' belum remedial</span>' : '') +
+            '</div>';
         var CLS_CARD = 'bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl shadow-sm';
         var CLS_TH = 'px-4 py-3 text-left text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand whitespace-nowrap';
         var CLS_TD = 'px-4 py-3 text-sm font-medium text-nugol dark:text-nugol-bone whitespace-nowrap border-t border-nugol-border dark:border-nugol-darkborder';
-        var h = '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="bg-nugol-bone/60 dark:bg-nugol-darkbg/60"><tr>' +
+        var h = ringkas + '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="sticky top-0 z-10 bg-nugol-bone dark:bg-nugol-darkbg"><tr>' +
             '<th class="' + CLS_TH + '">No. peserta</th><th class="' + CLS_TH + '">Email</th><th class="' + CLS_TH + '">Status</th>' +
             '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
             '<th class="' + CLS_TH + '">Mikrocek</th><th class="' + CLS_TH + '">Remedial</th>' +
