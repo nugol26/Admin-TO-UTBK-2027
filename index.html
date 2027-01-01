@@ -124,6 +124,13 @@
         .ps-hitung div { border-top: 3px solid var(--ps-utama); padding-top: 7px; font-size: 13px; color: var(--ps-halus); } .ps-hitung div:nth-child(2) { border-color: #C8A27A; } .ps-hitung div:nth-child(3) { border-color: var(--ps-merah); }
         .ps-hitung b { display: block; font-size: 24px; line-height: 1.1; color: var(--ps-teks); }
         .ps-jadi { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; border-top: 1px solid var(--ps-garis); padding: 11px 0; font-size: 14.5px; overflow-wrap: anywhere; }
+        /* Menu Masukan */
+        .ms-baris { padding: 14px 16px; border-top: 1px solid var(--ps-garis); } .ms-baris:first-child { border-top: 0; }
+        .ms-atas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13.5px; color: var(--ps-halus); } .ms-atas b { font-size: 15px; font-weight: 700; color: var(--ps-teks); }
+        .ms-teks { margin: 6px 0 0; max-width: 72ch; font-size: 15.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+        .ms-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .ms-baris.selesai .ms-teks { color: var(--ps-halus); }
+        #ms-saring { flex: 1 1 100%; order: 3; } @media (min-width: 1000px) { #ms-saring { flex: 0 1 auto; order: 0; } }
+        #jml-masukan:not(:empty) { display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px; border-radius: 10px; background: #A94438; color: #FFF; font-size: 12px; font-weight: 700; text-align: center; }
         /* Menu Hasil */
         .hs button { font: inherit; color: inherit; cursor: pointer; }
         .hs button:focus-visible { outline: 3px solid #C8A27A; outline-offset: 2px; }
@@ -198,6 +205,7 @@
             <a href="#bagian-buat" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Buat TO</a>
             <a href="#bagian-hasil" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Hasil</a>
             <a id="nav-peserta" href="#bagian-peserta" class="nav-link hidden shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Peserta</a>
+            <a id="nav-masukan" href="#bagian-masukan" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Masukan <span id="jml-masukan"></span></a>
             <a id="nav-akun" href="#bagian-akun" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Akun admin</a>
         </nav>
     </aside>
@@ -410,6 +418,15 @@
     </section>
 
     <!-- Akun admin -->
+    <section id="bagian-masukan" class="hs hidden">
+        <div class="hs-kepala">
+            <h1>Masukan</h1>
+            <div id="ms-saring" class="hs-pilih" role="group" aria-label="Saring masukan"></div>
+            <span class="hs-sela"></span>
+            <button id="ms-csv" type="button" class="hs-btn">Unduh CSV</button>
+        </div>
+        <div id="ms-isi"></div>
+    </section>
     <section id="bagian-akun" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Akun admin</div>
         <div id="daftar-admin" class="space-y-2 text-sm"></div>
@@ -1174,6 +1191,49 @@
         else if (a === 'buka') { ps.dari = v; tampilView('bagian-peserta'); window.scrollTo(0, 0); }
     });
 
+    // ---------- Masukan siswa ----------
+    // Dibaca langsung dari database. Hanya admin aktif yang diizinkan membacanya.
+    var JENIS_MASUKAN = { kendala: 'Kendala', soal: 'Soal janggal', saran: 'Saran' };
+    var ms = { data: null, saring: 'baru', galat: false };
+    function gambarMasukan() {
+        var d = ms.data || [], baru = d.filter(function (x) { return x.status === 'baru'; });
+        el('jml-masukan').textContent = baru.length || '';
+        el('ms-csv').disabled = !d.length;
+        var S = [['baru', 'Baru', baru], ['soal', 'Soal janggal', d.filter(function (x) { return x.jenis === 'soal'; })], ['semua', 'Semua', d]];
+        el('ms-saring').innerHTML = S.map(function (x) { return '<button type="button" data-ms="saring" data-nilai="' + x[0] + '" aria-pressed="' + (x[0] === ms.saring) + '">' + x[1] + ' ' + x[2].length + '</button>'; }).join('');
+        if (ms.galat) { el('ms-isi').innerHTML = '<div class="hs-kartu hs-kosong">Masukan belum bisa dimuat.<br><button type="button" class="hs-btn" style="margin-top:12px" data-ms="ulang">Coba lagi</button></div>'; return; }
+        if (!ms.data) { el('ms-isi').innerHTML = '<div class="hs-kartu hs-kosong">Memuat masukan...</div>'; return; }
+        var tampil = S.filter(function (x) { return x[0] === ms.saring; })[0][2];
+        el('ms-isi').innerHTML = tampil.length ? '<div class="hs-daftar">' + tampil.map(function (x) {
+            return '<article class="ms-baris ' + x.status + '"><div class="ms-atas"><b>' + JENIS_MASUKAN[x.jenis] + (x.soal_id ? ' ' + esc((x.tryout_id ? x.tryout_id + ', ' : '') + x.soal_id) : '') + '</b><span>' + esc(x.email) + '</span><span>' + waktu(x.dibuat_at) + '</span>' + (x.halaman ? '<span>dari ' + esc(x.halaman) + '</span>' : '') + '</div>' +
+                '<p class="ms-teks">' + esc(x.isi) + '</p><div class="ms-aksi"><button type="button" class="hs-btn" data-ms="tandai" data-id="' + x.id + '">' + (x.status === 'baru' ? 'Tandai selesai' : 'Buka lagi') + '</button></div></article>';
+        }).join('') + '</div>' : '<div class="hs-kartu hs-kosong">' + (d.length ? 'Tidak ada masukan di bagian ini.' : 'Belum ada masukan. Siswa mengirimnya lewat tombol "Kirim masukan" di halaman siswa, atau "Laporkan soal ini" di pembahasan.') + '</div>';
+    }
+    async function muatMasukan() {
+        ms.galat = false; gambarMasukan();
+        var r = await sb.from('masukan').select('id, dibuat_at, email, jenis, isi, tryout_id, soal_id, halaman, perangkat, status').order('id', { ascending: false }).limit(1000).then(function (x) { return x; }, function () { return { error: true }; });
+        if (r.error) ms.galat = true; else ms.data = r.data || [];
+        gambarMasukan();
+    }
+    el('bagian-masukan').addEventListener('click', async function (ev) {
+        var b = ev.target.closest('[data-ms]'); if (!b) return;
+        var a = b.getAttribute('data-ms');
+        if (a === 'saring') { ms.saring = b.getAttribute('data-nilai'); gambarMasukan(); return; }
+        if (a === 'ulang') { muatMasukan(); return; }
+        var x = ms.data.filter(function (y) { return y.id === Number(b.getAttribute('data-id')); })[0]; if (!x) return;
+        var ke = x.status === 'baru' ? 'selesai' : 'baru'; b.disabled = true;
+        var r = await sb.from('masukan').update({ status: ke }).eq('id', x.id).then(function (y) { return y; }, function () { return { error: true }; });
+        if (r.error) { b.disabled = false; pesanUmum('Belum tersimpan. Coba lagi.', true); return; }
+        x.status = ke; gambarMasukan();
+    });
+    el('ms-csv').onclick = function () {
+        // Sel yang diawali = + - @ diberi kutip, supaya tidak dijalankan sebagai rumus di Excel.
+        var sel = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+        var baris = [['Waktu', 'Email', 'Jenis', 'TO', 'Soal', 'Isi', 'Halaman', 'Perangkat', 'Status']].concat((ms.data || []).map(function (x) { return [waktu(x.dibuat_at), x.email, JENIS_MASUKAN[x.jenis], x.tryout_id, x.soal_id, x.isi, x.halaman, x.perangkat, x.status]; }));
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + baris.map(function (r) { return r.map(sel).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'masukan-siswa.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    };
+
     function unduhCsv() {
         if (!dataTerakhir.length) return;
         var kepala = ['No. peserta', 'Email', 'Status', 'Mulai', 'Selesai', 'PU nilai', 'PU keterangan', 'PU benar', 'PU total', 'PK nilai', 'PK keterangan', 'PK benar', 'PK total', 'PM nilai', 'PM keterangan', 'PM benar', 'PM total', 'Total benar'];
@@ -1244,6 +1304,7 @@
     async function cekPeran() {
         try {
             var j = await panggil({ aksi: 'admin_saya' });
+            muatMasukan(); // jumlah masukan baru tampil di menu
             namaSaya = j.nama_panggilan || '';
             setSapaan();
             if (j.role === 'admin_utama') {
@@ -1661,7 +1722,7 @@
     el('form-tambah-admin').onsubmit = dengan(el('form-tambah-admin').querySelector('button[type="submit"]'), el('form-tambah-admin').onsubmit);
 
     // ---------- Sidebar: satu tampilan per menu ----------
-    var VIEW = ['bagian-to', 'bagian-buat', 'bagian-hasil', 'bagian-peserta', 'bagian-akun'];
+    var VIEW = ['bagian-to', 'bagian-buat', 'bagian-hasil', 'bagian-peserta', 'bagian-masukan', 'bagian-akun'];
     var viewAktif = 'bagian-to';
     var NAV_AKTIF = 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'.split(' ');
     var NAV_BIASA = 'text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder'.split(' ');
@@ -1687,7 +1748,7 @@
         tandaiMenu(id);
         naikkan(el(id));
         // Daftar peserta dimuat saat menunya dibuka, supaya selalu yang terbaru.
-        if (id === 'bagian-peserta') muatPeserta(); else if (id === 'bagian-hasil') muatHasil();
+        if (id === 'bagian-peserta') muatPeserta(); else if (id === 'bagian-hasil') muatHasil(); else if (id === 'bagian-masukan') muatMasukan();
         if (id !== 'bagian-peserta') ps.dari = '';
         if (id !== 'bagian-peserta' && el('bagian-peserta').classList.contains('rinci')) psTutup();
     }
