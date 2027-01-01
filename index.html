@@ -58,6 +58,84 @@
         .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; margin-right: 8px; vertical-align: -2px; animation: putar .7s linear infinite; }
         section[id^="bagian-"], #bagian-login { scroll-margin-top: 1.5rem; }
         @media (prefers-reduced-motion: reduce) { .anim-masuk { animation: none; } }
+        /* ==================== Menu Peserta: satu daftar, rincian di samping (laptop) atau satu layar sendiri (ponsel) ==================== */
+        .ps { --ps-teks: #1F3D2B; --ps-halus: #5B6356; --ps-kartu: #FAF6F0; --ps-latar: #F4ECE1; --ps-garis: #E2D5C3; --ps-garis2: #D3C4AD; --ps-isian: #FFFFFF; --ps-utama: #1F3D2B; --ps-utama-teks: #F4ECE1; --ps-sorot: #EFE4D2; --ps-merah: #A94438; --ps-merah-bg: #F8ECE8; --ps-hijau: #2F5A3D; --ps-cukup: #7A5426; color: var(--ps-teks); }
+        .dark .ps { --ps-teks: #F4ECE1; --ps-halus: #BFC7B9; --ps-kartu: #1F3D2B; --ps-latar: #16291E; --ps-garis: #2F523C; --ps-garis2: #4A6352; --ps-isian: #16291E; --ps-utama: #C8A27A; --ps-utama-teks: #16291E; --ps-sorot: #2A4D38; --ps-merah: #F0A79B; --ps-merah-bg: #3B2A25; --ps-hijau: #A9D3B5; --ps-cukup: #E3C199; }
+        .ps input, .ps textarea { font-family: inherit; }
+        .ps button { font: inherit; color: inherit; cursor: pointer; }
+        .ps button:focus-visible, .ps input:focus-visible, .ps textarea:focus-visible { outline: 3px solid #C8A27A; outline-offset: 2px; }
+        .ps-kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+        .ps h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+        .ps .ps-btn { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: transparent; font-size: 14.5px; font-weight: 600; }
+        .ps .ps-btn.utama { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); }
+        .ps .ps-btn.bahaya { border-color: var(--ps-merah); color: var(--ps-merah); }
+        .ps .ps-btn:disabled { opacity: .5; cursor: default; }
+        .ps .ps-btn.penuh { width: 100%; }
+        .ps-saring { display: flex; gap: 6px; margin-bottom: 10px; }
+        .ps .ps-saring button { flex: 1 1 auto; min-height: 58px; padding: 6px 9px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-kartu); text-align: left; }
+        .ps .ps-saring button[aria-pressed="true"] { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); }
+        .ps-saring b { display: block; font-size: 20px; line-height: 1.15; font-weight: 700; }
+        .ps-saring span { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; }
+        .ps-cari { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-isian); color: inherit; font-size: 16px; }
+        .ps-daftar { margin-top: 12px; border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-kartu); overflow: hidden; }
+        .ps-judul-daftar { display: none; }
+        .ps .ps-baris { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nama kotak" "posisi kotak"; gap: 2px 12px; align-items: center; width: 100%; min-height: 66px; padding: 9px 16px; border: 0; border-top: 1px solid var(--ps-garis); background: transparent; text-align: left; }
+        .ps .ps-baris:first-of-type { border-top: 0; }
+        .ps-nama { grid-area: nama; min-width: 0; }
+        .ps-nama b { display: block; font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ps-nama small { display: none; font-size: 13.5px; color: var(--ps-halus); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ps-posisi { grid-area: posisi; font-size: 14px; line-height: 1.35; }
+        .ps-posisi.tertahan { color: var(--ps-merah); } .ps-posisi.tuntas { color: var(--ps-hijau); } .ps-posisi.belum, .ps-posisi.nonaktif { color: var(--ps-halus); }
+        .ps-kotak { grid-area: kotak; display: flex; gap: 4px; }
+        .ps-no { flex: 0 0 auto; width: 24px; height: 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--ps-garis2); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--ps-halus); }
+        .ps-no.besar { width: 30px; height: 30px; font-size: 14px; border-radius: 7px; }
+        .ps-no.tuntas { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); }
+        .ps-no.tertahan { border-color: var(--ps-merah); background: var(--ps-merah-bg); color: var(--ps-merah); }
+        .ps-no.jalan { border-color: #C8A27A; background: #C8A27A; color: #1F3D2B; }
+        .dark .ps-no.jalan { background: transparent; color: #C8A27A; }
+        .ps-arti, .ps-kosong { font-size: 13px; line-height: 1.5; color: var(--ps-halus); margin-top: 10px; }
+        .ps-kosong { margin: 0; padding: 26px 16px; font-size: 15px; }
+        .ps-rinci { display: none; }
+        .ps.rinci .ps-rinci { display: block; position: fixed; inset: 0; z-index: 45; overflow: auto; background: var(--ps-latar); padding: max(8px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+        .ps .ps-balik { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; margin-left: -8px; padding: 0 12px 0 4px; border: 0; background: transparent; font-size: 15.5px; font-weight: 600; }
+        .ps-orang h2 { font-size: 23px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+        .ps-orang > p { margin-top: 3px; font-size: 14.5px; color: var(--ps-halus); overflow-wrap: anywhere; }
+        .ps-nomor { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ps-garis); font-size: 14.5px; }
+        .ps-nomor b { font-weight: 600; } .ps-nomor small { display: block; font-size: 13px; color: var(--ps-halus); }
+        .ps-rinci h3 { margin: 22px 0 6px; font-size: 15px; font-weight: 700; }
+        .ps-to { border-top: 1px solid var(--ps-garis); padding: 12px 0; }
+        .ps-to-atas { display: flex; align-items: center; gap: 12px; font-size: 14.5px; line-height: 1.35; }
+        .ps-to-atas > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+        .ps-to-atas b { font-weight: 600; } .ps-to-atas small { display: block; font-size: 13px; color: var(--ps-halus); }
+        .ps-nilai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
+        .ps-nilai div { padding: 7px 10px; border-radius: 8px; background: var(--ps-latar); }
+        .ps.rinci .ps-nilai div { background: var(--ps-kartu); }
+        .ps-nilai dt { font-size: 12.5px; color: var(--ps-halus); } .ps-nilai dd { font-size: 20px; line-height: 1.2; font-weight: 700; }
+        .ps-nilai small { display: block; font-size: 12.5px; font-weight: 600; }
+        .ps-nilai .Kurang { color: var(--ps-merah); } .ps-nilai .Cukup { color: var(--ps-cukup); } .ps-nilai .Baik, .ps-nilai .Luar { color: var(--ps-hijau); }
+        .ps-catatan { margin-top: 9px; font-size: 13.5px; line-height: 1.5; }
+        .ps-catatan + .ps-catatan { margin-top: 2px; }
+        .ps-tanya { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--ps-sorot); font-size: 14px; line-height: 1.5; }
+        .ps-tanya.bahaya { background: var(--ps-merah-bg); }
+        .ps-tanya div { display: flex; gap: 8px; margin-top: 12px; } .ps-tanya div button { flex: 1 1 0; }
+        .ps-akhir { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--ps-garis); }
+        .ps-teks { display: block; width: 100%; min-height: 180px; margin-top: 10px; padding: 12px 14px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-isian); color: inherit; font-size: 16px; font-weight: 400; line-height: 1.5; }
+        .ps-hitung { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+        .ps-hitung div { border-top: 3px solid var(--ps-utama); padding-top: 7px; font-size: 13px; color: var(--ps-halus); } .ps-hitung div:nth-child(2) { border-color: #C8A27A; } .ps-hitung div:nth-child(3) { border-color: var(--ps-merah); }
+        .ps-hitung b { display: block; font-size: 24px; line-height: 1.1; color: var(--ps-teks); }
+        .ps-jadi { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; border-top: 1px solid var(--ps-garis); padding: 11px 0; font-size: 14.5px; overflow-wrap: anywhere; }
+        @media (min-width: 1000px) {
+            .ps { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+            .ps-saring { gap: 8px; } .ps .ps-saring button { padding: 6px 12px; } .ps-saring span { font-size: 13.5px; }
+            .ps-judul-daftar { display: grid; padding: 11px 18px; font-size: 13px; color: var(--ps-halus); }
+            .ps .ps-baris, .ps-judul-daftar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 200px); grid-template-areas: "nama kotak posisi"; gap: 16px; }
+            .ps .ps-baris { padding: 8px 18px; min-height: 60px; } .ps .ps-baris:first-of-type { border-top: 1px solid var(--ps-garis); }
+            .ps .ps-baris:hover { background: var(--ps-latar); } .ps .ps-baris[aria-pressed="true"] { background: var(--ps-sorot); }
+            .ps-nama small { display: block; }
+            .ps-rinci, .ps.rinci .ps-rinci { display: block; position: sticky; inset: auto; top: 20px; z-index: 1; max-height: calc(100vh - 40px); padding: 20px; border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-kartu); }
+            .ps.rinci .ps-nilai div { background: var(--ps-latar); }
+            .ps .ps-balik { display: none; }
+        }
     </style>
 </head>
 <body class="bg-nugol-bone text-nugol dark:bg-nugol-darkbg dark:text-nugol-bone antialiased min-h-[100dvh]">
@@ -272,31 +350,15 @@
 
 
     <!-- Peserta (hanya admin utama) -->
-    <section id="bagian-peserta" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm space-y-5">
+    <section id="bagian-peserta" class="hidden ps">
         <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Tambah peserta</div>
-            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Tempel satu atau banyak email, dipisah baris, koma, atau spasi. Nomor peserta dibuat otomatis. Email yang sudah terdaftar dilewati.</p>
-            <textarea id="peserta-emails" rows="5" class="mt-3 w-full px-3 py-2 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-sm"></textarea>
-            <button id="btn-tambah-peserta" type="button" class="mt-3 min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Tambah peserta</button>
-            <pre id="hasil-peserta" class="hidden mt-3 p-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg text-sm font-sans font-medium whitespace-pre-wrap"></pre>
+            <div class="ps-kepala"><h1>Peserta</h1><button type="button" class="ps-btn utama" data-ps="tambah">Tambah peserta</button></div>
+            <div id="ps-saring" class="ps-saring" role="group" aria-label="Saring peserta"></div>
+            <input id="ps-cari" class="ps-cari" type="search" autocomplete="off" aria-label="Cari peserta" placeholder="Cari nama, email, atau nomor">
+            <div id="ps-daftar" class="ps-daftar"></div>
+            <p class="ps-arti">Hijau tuntas, cokelat bisa dikerjakan, merah tertahan, kosong belum terbuka.</p>
         </div>
-        <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Buka kunci per siswa</div>
-            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Siswa yang kuncinya dibuka boleh mulai TO yang dipilih walau TO sebelumnya belum tuntas. TO yang dipilih ada di tab Status.</p>
-            <div class="mt-3 flex flex-wrap gap-2 items-end">
-                <div>
-                    <label for="kunci-email" class="block text-sm font-semibold mb-1">Email peserta</label>
-                    <input id="kunci-email" type="email" class="w-full sm:w-80 min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-                </div>
-                <button id="btn-buka-kunci" type="button" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Buka kunci</button>
-            </div>
-            <div class="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand" id="judul-kunci">Status peserta</div>
-            <div id="daftar-kunci" class="mt-3 space-y-2 text-sm"></div>
-        </div>
-        <div>
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Daftar peserta</div>
-            <div id="daftar-peserta" class="mt-3 space-y-2 text-sm"></div>
-        </div>
+        <div id="ps-rinci" class="ps-rinci" tabindex="-1"></div>
     </section>
 
     <!-- Akun admin -->
@@ -676,7 +738,6 @@
         tampilkanInfoTO(pilihanTO());
         muatSoal();
         muatHasil();
-        muatKunci();
     };
 
     // ---------- Soal TO (baca saja) ----------
@@ -1113,7 +1174,6 @@
                 el('nav-akun').classList.remove('hidden');
                 el('nav-peserta').classList.remove('hidden');
                 muatAkun();
-                muatPeserta();
             } else {
                 el('nav-akun').classList.add('hidden');
                 el('nav-peserta').classList.add('hidden');
@@ -1125,108 +1185,192 @@
         }
     }
     // ---------- Peserta (admin utama) ----------
+    // Satu bacaan untuk semua peserta: keadaan, nilai, penyebab salah, dan soal yang masih perlu dipelajari di tiap TO.
+    var KEADAAN_TO = {
+        tuntas: ['tuntas', 'Tuntas'], mikrocek: ['tertahan', 'Mikrocek belum diisi'], remedial: ['tertahan', 'Remedial belum selesai'],
+        menunggu_hasil: ['jalan', 'Menunggu hasil keluar'], mengerjakan: ['jalan', 'Sedang mengerjakan'], bisa_mulai: ['jalan', 'Bisa mulai'],
+        belum_dibuka: ['', 'TO belum dibuka'], terkunci: ['', 'Terkunci']
+    };
+    var SEBAB_KECIL = { 'Tidak Tahu Konsep': 'tidak tahu konsep', 'Salah Hitung': 'salah hitung', 'Kurang Teliti': 'kurang teliti', 'Kehabisan Waktu': 'kehabisan waktu' };
+    var ps = { data: null, saring: 'semua', cari: '', pilih: null, mode: 'rinci', tanya: '', teks: '', jadi: null, sibuk: false };
+    function psLaptop() { return window.matchMedia('(min-width: 1000px)').matches; }
+    function psNama(p) { return p.nama || p.email; }
+    function psNo(id) { return String(id).replace(/^TO-/, ''); }
+    // Posisi peserta sekarang: yang paling perlu diketahui admin didahulukan.
+    function psPosisi(p) {
+        if (!p.aktif) return { jenis: 'nonaktif', teks: 'Nonaktif' };
+        if (!p.pernah_masuk) return { jenis: 'belum', teks: 'Belum pernah masuk' };
+        var urut = [['mengerjakan'], ['mikrocek', 'remedial'], ['menunggu_hasil'], ['bisa_mulai'], ['belum_dibuka'], ['terkunci']];
+        for (var i = 0; i < urut.length; i++) {
+            var t = p.to.find(function (x) { return urut[i].indexOf(x.keadaan) !== -1; });
+            if (t) { var k = KEADAAN_TO[t.keadaan]; return { jenis: k[0] === 'tertahan' ? 'tertahan' : 'jalan', teks: t.id + ': ' + (t.keadaan === 'belum_dibuka' ? 'belum dibuka' : k[1].charAt(0).toLowerCase() + k[1].slice(1)) }; }
+        }
+        return p.to.length ? { jenis: 'tuntas', teks: 'Semua TO tuntas' } : { jenis: 'jalan', teks: 'Belum ada TO' };
+    }
+    function psKotak(t, besar) {
+        var k = KEADAAN_TO[t.keadaan] || ['', ''];
+        return '<span class="ps-no ' + k[0] + (besar ? ' besar' : '') + '" role="img" aria-label="' + esc(t.id + ' ' + k[1].toLowerCase()) + '">' + esc(psNo(t.id)) + '</span>';
+    }
+    function psGambarDaftar() {
+        var semua = (ps.data || []).map(function (p) { return { p: p, k: psPosisi(p) }; });
+        var S = [['semua', 'Semua'], ['tertahan', 'Tertahan'], ['belum', 'Belum masuk'], ['nonaktif', 'Nonaktif']];
+        el('ps-saring').innerHTML = S.map(function (s) {
+            var n = s[0] === 'semua' ? semua.length : semua.filter(function (x) { return x.k.jenis === s[0]; }).length;
+            return '<button type="button" data-ps="saring" data-nilai="' + s[0] + '" aria-pressed="' + (ps.saring === s[0]) + '"><b>' + (ps.data ? n : '–') + '</b><span>' + s[1] + '</span></button>';
+        }).join('');
+        if (!ps.data) { el('ps-daftar').innerHTML = '<p class="ps-kosong"><span class="spinner"></span>Memuat peserta...</p>'; return; }
+        var q = ps.cari.trim().toLowerCase(), urut = { tertahan: 0, jalan: 1, belum: 2, tuntas: 3, nonaktif: 4 };
+        var tampil = semua.filter(function (x) {
+            return (ps.saring === 'semua' || x.k.jenis === ps.saring) && (!q || ((x.p.nama || '') + ' ' + x.p.email + ' ' + x.p.nomor_peserta).toLowerCase().indexOf(q) !== -1);
+        }).sort(function (a, b) { return urut[a.k.jenis] - urut[b.k.jenis] || psNama(a.p).localeCompare(psNama(b.p), 'id'); });
+        el('ps-daftar').innerHTML = '<div class="ps-judul-daftar"><span>' + tampil.length + ' peserta</span><span></span><span>Posisi sekarang</span></div>' + (tampil.map(function (x) {
+            return '<button type="button" class="ps-baris" data-ps="pilih" data-id="' + x.p.id + '" aria-pressed="' + (ps.pilih === x.p.id && ps.mode === 'rinci') + '">' +
+                '<span class="ps-nama"><b>' + esc(psNama(x.p)) + '</b><small>' + esc(x.p.nama ? x.p.email : x.p.nomor_peserta) + '</small></span>' +
+                '<span class="ps-kotak">' + x.p.to.map(function (t) { return psKotak(t); }).join('') + '</span>' +
+                '<span class="ps-posisi ' + x.k.jenis + '">' + esc(x.k.teks) + '</span></button>';
+        }).join('') || '<p class="ps-kosong">' + (ps.data.length ? 'Tidak ada peserta yang cocok. Coba sebagian nama atau email, atau pilih Semua.' : 'Belum ada peserta. Tekan Tambah peserta untuk mendaftarkan yang pertama.') + '</p>');
+    }
+    function psTO(t, p) {
+        var k = KEADAAN_TO[t.keadaan] || ['', t.keadaan], kecil = '';
+        if (t.keadaan === 'remedial') kecil = t.rem_tuntas + ' dari ' + t.salah + ' soal selesai';
+        if (t.keadaan === 'terkunci') kecil = 'menunggu ' + t.sebelum + ' tuntas';
+        if (t.keadaan === 'menunggu_hasil' && t.rilis_at) kecil = 'keluar ' + waktu(t.rilis_at);
+        if (t.kunci_dibuka && (t.keadaan === 'bisa_mulai' || t.keadaan === 'belum_dibuka')) kecil = 'kunci sudah dibuka admin';
+        var isi = '<div class="ps-to"><div class="ps-to-atas">' + psKotak(t, true) + '<span><b>' + esc(k[1]) + '</b>' + (kecil ? '<small>' + esc(kecil) + '</small>' : '') + '</span>' +
+            (t.keadaan === 'terkunci' && p.aktif && ps.tanya !== t.id ? '<button type="button" class="ps-btn" style="white-space:nowrap" data-ps="minta" data-nilai="' + esc(t.id) + '">Buka ' + esc(t.id) + '</button>' : '') + '</div>';
+        if (ps.tanya === t.id) isi += '<div class="ps-tanya">' + esc(psNama(p)) + ' jadi bisa mulai ' + esc(t.id) + ' walau ' + esc(t.sebelum || 'TO sebelumnya') + ' belum tuntas. Kunci yang sudah dibuka tidak bisa ditutup lagi.' +
+            '<div><button type="button" class="ps-btn" data-ps="batal">Batal</button><button type="button" class="ps-btn utama" data-ps="buka-kunci" data-nilai="' + esc(t.id) + '">Buka ' + esc(t.id) + '</button></div></div>';
+        if (t.nilai) {
+            isi += '<dl class="ps-nilai">' + SUBTES.filter(function (s) { return t.nilai[s]; }).map(function (s) {
+                var n = t.nilai[s];
+                return '<div><dt>' + s + '</dt><dd>' + n.nilai + '<small class="' + esc(n.ket.split(' ')[0]) + '">' + esc(n.ket) + '</small></dd></div>';
+            }).join('') + '</dl>';
+            var sb = Object.keys(t.sebab || {}).sort(function (a, b) { return t.sebab[b] - t.sebab[a]; })[0];
+            if (sb) isi += '<p class="ps-catatan">Paling sering salah karena ' + esc(SEBAB_KECIL[sb] || sb) + ' (' + t.sebab[sb] + ' soal).</p>';
+            if (t.perlu) isi += '<p class="ps-catatan"><b>' + t.perlu + ' soal</b> masih salah setelah dua kali dicoba di Remedial.</p>';
+            if (t.nilai_kedua) isi += '<p class="ps-catatan">Percobaan kedua: ' + SUBTES.filter(function (s) { return t.nilai_kedua[s]; }).map(function (s) { return s + ' ' + t.nilai_kedua[s].nilai; }).join(', ') + '.</p>';
+        }
+        return isi + '</div>';
+    }
+    function psGambarRinci() {
+        var kotak = el('ps-rinci'), balik = '<button type="button" class="ps-balik" data-ps="tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Peserta</button>';
+        if (ps.mode === 'tambah') { kotak.innerHTML = balik + psTambah(); psHitung(); return; }
+        var p = (ps.data || []).find(function (x) { return x.id === ps.pilih; });
+        if (!p) { kotak.innerHTML = balik + '<p class="ps-kosong" style="padding:8px 0">Pilih satu peserta untuk melihat nilai dan kemajuannya.</p>'; return; }
+        kotak.innerHTML = balik + '<div class="ps-orang"><h2>' + esc(psNama(p)) + '</h2>' + (p.nama ? '<p>' + esc(p.email) + '</p>' : '') +
+            '<div class="ps-nomor"><span><b>' + esc(p.nomor_peserta) + '</b>' + (p.berlaku_sampai ? '<small>berlaku sampai ' + esc(new Date(p.berlaku_sampai).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' })) + '</small>' : '') + '</span>' +
+            '<button type="button" class="ps-btn" data-ps="salin" data-nilai="' + esc(p.nomor_peserta) + '">Salin</button></div></div>' +
+            '<h3>Nilai dan kemajuan</h3>' + p.to.map(function (t) { return psTO(t, p); }).join('') +
+            '<div class="ps-akhir">' + (!p.aktif ? '<p class="ps-catatan" style="margin:0 0 10px">Peserta ini nonaktif. Hasil lamanya tetap tersimpan.</p><button type="button" class="ps-btn utama penuh" data-ps="aktif" data-nilai="1">Aktifkan lagi</button>'
+                : ps.tanya === 'akun' ? '<div class="ps-tanya bahaya" style="margin:0">' + esc(psNama(p)) + ' tidak bisa masuk atau memulai TO. Hasilnya tetap tersimpan, dan akunnya bisa diaktifkan lagi.<div><button type="button" class="ps-btn" data-ps="batal">Batal</button><button type="button" class="ps-btn bahaya" data-ps="aktif" data-nilai="0">Nonaktifkan</button></div></div>'
+                    : '<button type="button" class="ps-btn bahaya penuh" data-ps="minta" data-nilai="akun">Nonaktifkan peserta</button>') + '</div>';
+    }
+    // Tambah peserta: emailnya diperiksa dulu di sini, sebelum ada yang disimpan.
+    function psPeriksa() {
+        var unik = Array.from(new Set(ps.teks.split(/[\s,;]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean)));
+        var sah = unik.filter(function (x) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x); });
+        var ada = sah.filter(function (x) { return (ps.data || []).some(function (p) { return p.email === x; }); });
+        return { baru: sah.length - ada.length, ada: ada.length, salah: unik.filter(function (x) { return sah.indexOf(x) === -1; }) };
+    }
+    function psTambah() {
+        if (ps.jadi) return '<div class="ps-orang"><h2>' + ps.jadi.length + ' peserta ditambahkan</h2><p style="margin-bottom:14px">Kirim nomor ini ke tiap peserta. Mereka masuk memakai email dan nomornya.</p></div>' +
+            ps.jadi.map(function (x) { return '<div class="ps-jadi"><span>' + esc(x.email) + '</span><b>' + esc(x.nomor_peserta) + '</b></div>'; }).join('') +
+            '<div class="ps-akhir"><button type="button" class="ps-btn utama penuh" data-ps="salin-semua">Salin semua nomor</button><button type="button" class="ps-btn penuh" style="margin-top:8px" data-ps="tutup">Selesai</button></div>';
+        return '<div class="ps-orang"><h2>Tambah peserta</h2></div><label style="display:block;margin-top:10px;font-size:14.5px;font-weight:600;line-height:1.5">Tempel email peserta<span style="display:block;font-size:14px;font-weight:400;color:var(--ps-halus)">Boleh banyak sekaligus, langsung dari spreadsheet atau chat. Nomor peserta dibuat otomatis.</span>' +
+            '<textarea id="ps-teks" class="ps-teks" autocapitalize="none" spellcheck="false">' + esc(ps.teks) + '</textarea></label><div id="ps-hitung"></div>' +
+            '<button type="button" id="ps-simpan" class="ps-btn utama penuh" style="min-height:50px" data-ps="simpan"></button><button type="button" class="ps-btn penuh" style="margin-top:8px" data-ps="tutup">Batal</button>';
+    }
+    function psHitung() {
+        var h = el('ps-hitung'); if (!h) return;
+        var c = psPeriksa(), b = el('ps-simpan');
+        h.innerHTML = '<div class="ps-hitung"><div><b>' + c.baru + '</b>peserta baru</div><div><b>' + c.ada + '</b>sudah terdaftar</div><div><b>' + c.salah.length + '</b>salah tulis</div></div>' +
+            (c.salah.length ? '<p class="ps-catatan" style="margin:0 0 14px;overflow-wrap:anywhere"><b style="color:var(--ps-merah)">Periksa lagi:</b> ' + esc(c.salah.slice(0, 20).join(', ')) + (c.salah.length > 20 ? ', dan lainnya' : '') + '</p>' : '');
+        var lebih = c.baru + c.ada + c.salah.length > 500;
+        b.disabled = ps.sibuk || !c.baru || lebih;
+        b.textContent = lebih ? 'Maksimal 500 email sekali tambah' : ps.sibuk ? 'Menambahkan...' : c.baru ? 'Tambah ' + c.baru + ' peserta' : 'Belum ada email baru';
+    }
+    function psBuka(mode) {
+        ps.mode = mode; ps.tanya = '';
+        var baru = !el('bagian-peserta').classList.contains('rinci');
+        // Kelas animasi dilepas dulu: selama masih ada, layar rincian di ponsel tidak bisa menutup seluruh layar.
+        el('bagian-peserta').classList.remove('anim-masuk');
+        el('bagian-peserta').classList.add('rinci');
+        psGambarDaftar(); psGambarRinci(); el('ps-rinci').scrollTop = 0;
+        if (!psLaptop()) {
+            document.body.style.overflow = 'hidden';
+            el('ps-rinci').focus({ preventScroll: true });
+            // Tombol kembali di ponsel kembali ke daftar, bukan keluar dari panel.
+            if (baru) { try { history.pushState({ ps: 1 }, ''); } catch (e) { /* diabaikan */ } }
+        }
+    }
+    function psTutup(dariRiwayat) {
+        var terbuka = el('bagian-peserta').classList.contains('rinci');
+        el('bagian-peserta').classList.remove('rinci');
+        document.body.style.overflow = '';
+        ps.mode = 'rinci'; ps.tanya = ''; ps.jadi = null;
+        if (terbuka && !dariRiwayat && history.state && history.state.ps) history.back();
+        psGambarDaftar(); psGambarRinci();
+    }
+    window.addEventListener('popstate', function () { if (el('bagian-peserta').classList.contains('rinci')) psTutup(true); });
+    window.addEventListener('resize', function () { document.body.style.overflow = el('bagian-peserta').classList.contains('rinci') && !psLaptop() && viewAktif === 'bagian-peserta' ? 'hidden' : ''; });
     async function muatPeserta() {
-        var box = el('daftar-peserta');
         try {
-            var j = await panggil({ aksi: 'admin_peserta_daftar' });
-            box.innerHTML = (j.peserta || []).map(function (p) {
-                var aktif = p.aktif === true;
-                return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-nugol-border dark:border-nugol-darkborder px-3 py-2">' +
-                    '<div><span class="font-bold">' + esc(p.email) + '</span> <span class="text-sm font-medium opacity-75">' + esc(p.nomor_peserta) + '</span></div>' +
-                    '<button type="button" data-email="' + esc(p.email) + '" data-aktif="' + (aktif ? '0' : '1') + '" class="btn-peserta-aktif min-h-[36px] px-3 rounded-xl text-xs font-bold border border-nugol-border dark:border-nugol-darkborder bg-nugol-bone dark:bg-nugol-darkbg text-nugol dark:text-nugol-bone cursor-pointer">' +
-                    (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button></div>';
-            }).join('') || '<div class="text-sm opacity-75">Belum ada peserta.</div>';
-            muatKunci();
+            var j = await panggil({ aksi: 'admin_peserta_ringkas' });
+            ps.data = j.peserta || [];
+            if (ps.pilih && !ps.data.some(function (p) { return p.id === ps.pilih; })) ps.pilih = null;
+            psGambarDaftar();
+            if (ps.mode !== 'tambah') psGambarRinci();
         } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
+            if (!ps.data) el('ps-daftar').innerHTML = '<p class="ps-kosong">Daftar peserta belum bisa dimuat. ' + esc(teksError(e.error, e.status)) + '</p><p style="padding:0 16px 20px"><button type="button" class="ps-btn" data-ps="ulang">Coba lagi</button></p>';
+            else pesanUmum(teksError(e.error, e.status), true);
         }
     }
-    // ---------- Buka kunci per siswa (keputusan 106) ----------
-    var STATUS_PESERTA = {
-        terkunci: 'Terkunci',
-        bisa_mulai: 'Bisa mulai',
-        kunci_dibuka: 'Kunci dibuka admin',
-        sudah_mengerjakan: 'Sudah mengerjakan',
-        belum_masuk: 'Belum pernah masuk'
-    };
-    var URUTAN_STATUS = { terkunci: 0, bisa_mulai: 1, kunci_dibuka: 2, sudah_mengerjakan: 3, belum_masuk: 4 };
-    async function muatKunci() {
-        var t = pilihanTO();
-        var box = el('daftar-kunci');
-        if (!t) { box.innerHTML = ''; return; }
-        el('judul-kunci').textContent = 'Status peserta untuk ' + t.id;
-        try {
-            var j = await panggil({ aksi: 'admin_peserta_status', tryout_id: t.id });
-            var daftar = (j.peserta || []).slice().sort(function (a, b) {
-                return URUTAN_STATUS[a.status] - URUTAN_STATUS[b.status];
-            });
-            box.innerHTML = daftar.map(function (p) {
-                var tombol = p.status === 'terkunci'
-                    ? '<button type="button" data-email="' + esc(p.email) + '" class="btn-kunci-baris min-h-[36px] px-3 rounded-xl text-xs font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Buka kunci</button>'
-                    : '';
-                var alasan = p.alasan ? '<span class="text-xs font-medium opacity-75">' + esc(p.alasan) + '</span>' : '';
-                return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-nugol-border dark:border-nugol-darkborder px-3 py-2">' +
-                    '<div><span class="font-bold">' + esc(p.email) + '</span> <span class="text-xs opacity-75">' + esc(p.nomor_peserta) + '</span>' +
-                    (p.aktif ? '' : ' <span class="text-xs font-bold text-red-700 dark:text-red-400">nonaktif</span>') + '</div>' +
-                    '<div class="flex flex-wrap items-center gap-2"><span class="text-sm font-bold">' + esc(STATUS_PESERTA[p.status] || p.status) + '</span>' + alasan + tombol + '</div></div>';
-            }).join('') || '<div class="text-sm opacity-75">Belum ada peserta.</div>';
-        } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
-        }
+    async function psSalin(teks, b) {
+        try { await navigator.clipboard.writeText(teks); var l = b.textContent; b.textContent = 'Tersalin'; setTimeout(function () { b.textContent = l; }, 1500); }
+        catch (e) { pesanUmum('Belum bisa menyalin. Tekan lama nomornya, lalu pilih Salin.', true); }
     }
-    el('daftar-kunci').onclick = async function (ev) {
-        var b = ev.target.closest('.btn-kunci-baris');
-        if (!b) return;
-        var t = pilihanTO();
-        if (!t) return;
-        try {
-            await panggil({ aksi: 'admin_peserta_buka_kunci', email: b.getAttribute('data-email'), tryout_id: t.id });
-            pesanUmum('Kunci ' + t.id + ' dibuka untuk ' + b.getAttribute('data-email') + '.');
-            muatKunci();
-        } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
-        }
-    };
-    el('btn-buka-kunci').onclick = dengan(el('btn-buka-kunci'), async function () {
-        var t = pilihanTO();
-        var email = el('kunci-email').value.trim().toLowerCase();
-        if (!t) return;
-        if (!email) { pesanUmum('Isi email peserta dulu.', true); return; }
-        try {
-            await panggil({ aksi: 'admin_peserta_buka_kunci', email: email, tryout_id: t.id });
-            pesanUmum('Kunci ' + t.id + ' dibuka untuk ' + email + '.');
-            el('kunci-email').value = '';
-            muatKunci();
-        } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
+    el('bagian-peserta').addEventListener('input', function (ev) {
+        if (ev.target.id === 'ps-cari') { ps.cari = ev.target.value; psGambarDaftar(); }
+        if (ev.target.id === 'ps-teks') { ps.teks = ev.target.value; psHitung(); }
+    });
+    el('bagian-peserta').addEventListener('click', async function (ev) {
+        var b = ev.target.closest('[data-ps]'); if (!b || ps.sibuk) return;
+        var a = b.getAttribute('data-ps'), v = b.getAttribute('data-nilai');
+        var p = (ps.data || []).find(function (x) { return x.id === ps.pilih; });
+        if (a === 'saring') { ps.saring = v; psGambarDaftar(); }
+        else if (a === 'pilih') { ps.pilih = Number(b.getAttribute('data-id')); psBuka('rinci'); }
+        else if (a === 'tambah') { ps.jadi = null; psBuka('tambah'); if (psLaptop()) el('ps-teks').focus(); }
+        else if (a === 'tutup') psTutup();
+        else if (a === 'minta') { ps.tanya = v; psGambarRinci(); }
+        else if (a === 'batal') { ps.tanya = ''; psGambarRinci(); }
+        else if (a === 'ulang') { psGambarDaftar(); muatPeserta(); }
+        else if (a === 'salin') psSalin(v, b);
+        else if (a === 'salin-semua') psSalin(ps.jadi.map(function (x) { return x.email + '\t' + x.nomor_peserta; }).join('\n'), b);
+        else {
+            ps.sibuk = true; b.disabled = true;
+            try {
+                if (a === 'buka-kunci') {
+                    await panggil({ aksi: 'admin_peserta_buka_kunci', email: p.email, tryout_id: v });
+                    pesanUmum('Kunci ' + v + ' dibuka untuk ' + psNama(p) + '.');
+                } else if (a === 'aktif') {
+                    await panggil({ aksi: 'admin_peserta_aktif', email: p.email, aktif: v === '1' });
+                    pesanUmum(psNama(p) + (v === '1' ? ' aktif lagi.' : ' dinonaktifkan.'));
+                } else if (a === 'simpan') {
+                    psHitung();
+                    var j = await panggil({ aksi: 'admin_peserta_tambah', teks: ps.teks });
+                    ps.jadi = j.ditambah || []; ps.teks = (j.tidak_valid || []).join('\n');
+                }
+                ps.tanya = '';
+                await muatPeserta();
+            } catch (e) {
+                pesanUmum(teksError(e.error, e.status), true);
+            } finally {
+                ps.sibuk = false;
+                psGambarRinci();
+            }
         }
     });
-    el('daftar-peserta').onclick = async function (ev) {
-        var b = ev.target.closest('.btn-peserta-aktif');
-        if (!b) return;
-        try {
-            await panggil({ aksi: 'admin_peserta_aktif', email: b.getAttribute('data-email'), aktif: b.getAttribute('data-aktif') === '1' });
-            pesanUmum('Status peserta diubah.');
-            muatPeserta();
-        } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
-        }
-    };
-    el('btn-tambah-peserta').onclick = dengan(el('btn-tambah-peserta'), async function () {
-        var hasil = el('hasil-peserta');
-        try {
-            var j = await panggil({ aksi: 'admin_peserta_tambah', teks: el('peserta-emails').value });
-            var baris = j.ditambah.map(function (x) { return x.email + ' → ' + x.nomor_peserta; });
-            if (j.sudah_ada.length) baris.push('Sudah terdaftar (dilewati): ' + j.sudah_ada.join(', '));
-            if (j.tidak_valid.length) baris.push('Format email salah: ' + j.tidak_valid.join(', '));
-            hasil.textContent = baris.join('\n') || 'Tidak ada email yang diproses.';
-            hasil.classList.remove('hidden');
-            if (j.ditambah.length) el('peserta-emails').value = '';
-            muatPeserta();
-        } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
-        }
-    });
+    psGambarDaftar(); psGambarRinci();
 
     async function muatAkun() {
         var box = el('daftar-admin');
@@ -1459,6 +1603,8 @@
         VIEW.forEach(function (v) { el(v).classList.toggle('hidden', v !== id); });
         tandaiMenu(id);
         naikkan(el(id));
+        // Daftar peserta dimuat saat menunya dibuka, supaya selalu yang terbaru.
+        if (id === 'bagian-peserta') muatPeserta(); else if (el('bagian-peserta').classList.contains('rinci')) psTutup();
     }
     linkNav.forEach(function (a) {
         a.addEventListener('click', function (ev) {
