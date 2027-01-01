@@ -171,22 +171,24 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div>
                         <label for="kadaluarsa-to" class="block text-sm font-semibold mb-1">Tanggal kadaluarsa</label>
-                        <div class="flex flex-wrap gap-2">
-                            <input id="kadaluarsa-to" type="datetime-local" class="flex-1 min-w-[180px] min-h-[40px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                        <div class="flex flex-col gap-2">
+                            <input id="kadaluarsa-to" type="datetime-local" class="w-full min-h-[40px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                            <div class="flex flex-wrap gap-2">
                             <button id="btn-simpan-kadaluarsa" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Simpan tanggal</button>
-                            <button id="btn-kosong-kadaluarsa" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Kosongkan</button>
+                                <button id="btn-kosong-kadaluarsa" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Kosongkan</button>
+                            </div>
                         </div>
                         <p class="text-xs font-medium text-nugol/70 dark:text-nugol-bone/70 mt-1">Setelah tanggal ini TO tertutup sendiri dan tidak bisa dimulai lagi.</p>
                     </div>
                     <div>
                         <label for="rilis-hari-to" class="block text-sm font-semibold mb-1">Hasil keluar setelah selesai</label>
-                        <div class="flex flex-wrap gap-2">
-                            <select id="rilis-hari-to" class="flex-1 min-w-[140px] min-h-[40px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                        <div class="flex flex-col gap-2">
+                            <select id="rilis-hari-to" class="w-full min-h-[40px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
                                 <option value="1">1 hari</option>
                                 <option value="2">2 hari</option>
                                 <option value="3">3 hari</option>
                             </select>
-                            <button id="btn-simpan-rilis" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Simpan waktu rilis</button>
+                            <button id="btn-simpan-rilis" type="button" class="self-start "min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Simpan waktu rilis</button>
                         </div>
                         <p class="text-xs font-medium text-nugol/70 dark:text-nugol-bone/70 mt-1">Berlaku untuk percobaan baru. Hasil keluar pukul 05.00 WIB.</p>
                     </div>
@@ -205,9 +207,8 @@
             <form id="form-ubah-to" class="pt-4 border-t border-nugol-border dark:border-nugol-darkborder space-y-3">
                 <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Nama dan durasi</div>
                 <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75">Bisa diubah saat TO tidak dibuka. Durasi yang diubah berlaku untuk percobaan baru.</p>
-                <label class="block text-sm font-semibold">Judul TO
-                    <input id="ubah-nama" type="text" maxlength="60" required class="mt-1 w-full max-w-xl min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-                </label>
+                <label for="ubah-nama" class="block text-sm font-semibold mb-1">Judul TO</label>
+                <input id="ubah-nama" type="text" maxlength="60" required class="w-full max-w-xl min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
                 <div id="ubah-subtes" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-xl"></div>
                 <button id="btn-simpan-ubah" type="submit" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Simpan nama dan durasi</button>
             </form>
@@ -273,9 +274,10 @@
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Buka kunci per siswa</div>
             <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Siswa yang kuncinya dibuka boleh mulai TO yang dipilih walau TO sebelumnya belum tuntas. TO yang dipilih ada di tab Status.</p>
             <div class="mt-3 flex flex-wrap gap-2 items-end">
-                <label class="block text-sm font-semibold">Email peserta
-                    <input id="kunci-email" type="email" class="mt-1 w-full sm:w-80 min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-                </label>
+                <div>
+                    <label for="kunci-email" class="block text-sm font-semibold mb-1">Email peserta</label>
+                    <input id="kunci-email" type="email" class="w-full sm:w-80 min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                </div>
                 <button id="btn-buka-kunci" type="button" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Buka kunci</button>
             </div>
             <div class="mt-4 text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand" id="judul-kunci">Status peserta</div>
@@ -811,8 +813,8 @@
         var CLS_TD = 'px-4 py-3 text-sm font-medium text-nugol dark:text-nugol-bone whitespace-nowrap border-t border-nugol-border dark:border-nugol-darkborder';
         var h = ringkas + '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="sticky top-0 z-10 bg-nugol-bone dark:bg-nugol-darkbg"><tr>' +
             '<th class="' + CLS_TH + '">No. peserta</th><th class="' + CLS_TH + '">Email</th><th class="' + CLS_TH + '">Status</th>' +
-            '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
             '<th class="' + CLS_TH + '">Mikrocek</th><th class="' + CLS_TH + '">Remedial</th>' +
+            '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
             '<th class="' + CLS_TH + '">PU</th><th class="' + CLS_TH + '">PK</th><th class="' + CLS_TH + '">PM</th>' +
             '<th class="' + CLS_TH + '">Total benar</th></tr></thead><tbody>';
         rows.forEach(function (r) {
@@ -823,10 +825,10 @@
                 '<td class="' + CLS_TD + ' font-mono">' + esc(r.nomor_peserta) + '</td>' +
                 '<td class="' + CLS_TD + '">' + esc(r.email) + '</td>' +
                 '<td class="' + CLS_TD + '">' + badge + '</td>' +
-                '<td class="' + CLS_TD + '">' + waktu(r.mulai_at) + '</td>' +
-                '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>' +
                 '<td class="' + CLS_TD + '">' + labelProgres(r.mikrocek) + '</td>' +
-                '<td class="' + CLS_TD + '">' + labelProgres(r.remedial) + '</td>';
+                '<td class="' + CLS_TD + '">' + labelProgres(r.remedial) + '</td>' +
+                '<td class="' + CLS_TD + '">' + waktu(r.mulai_at) + '</td>' +
+                '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>';
             var total = 0, adaSubtes = !!r.subtes;
             SUBTES.forEach(function (k) {
                 var s = r.subtes && r.subtes[k];
