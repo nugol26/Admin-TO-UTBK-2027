@@ -133,6 +133,7 @@
         .ms-atas { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13.5px; color: var(--ps-halus); } .ms-atas b { font-size: 15px; font-weight: 700; color: var(--ps-teks); }
         .ms-teks { margin: 6px 0 0; max-width: 72ch; font-size: 15.5px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
         .ms-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .ms-baris.selesai .ms-teks { color: var(--ps-halus); }
+        .ms-foto { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; } .ms-foto a { display: block; width: 132px; height: 132px; border: 1px solid var(--ps-garis2); border-radius: 10px; overflow: hidden; background: #FFF; } .ms-foto a:focus-visible { outline: 3px solid #C8A27A; outline-offset: 2px; } .ms-foto img { width: 100%; height: 100%; object-fit: cover; } .ms-foto span { font-size: 14px; color: var(--ps-halus); }
         #ms-saring { flex: 1 1 100%; order: 3; } @media (min-width: 1000px) { #ms-saring { flex: 0 1 auto; order: 0; } }
         #jml-masukan:not(:empty) { display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px; border-radius: 10px; background: #A94438; color: #FFF; font-size: 12px; font-weight: 700; text-align: center; }
         /* Menu Hasil */
@@ -1218,14 +1219,30 @@
         var tampil = S.filter(function (x) { return x[0] === ms.saring; })[0][2];
         el('ms-isi').innerHTML = tampil.length ? '<div class="hs-daftar">' + tampil.map(function (x) {
             return '<article class="ms-baris ' + x.status + '"><div class="ms-atas"><b>' + JENIS_MASUKAN[x.jenis] + (x.soal_id ? ' ' + esc((x.tryout_id ? x.tryout_id + ', ' : '') + x.soal_id) : '') + '</b><span>' + esc(x.email) + '</span><span>' + waktu(x.dibuat_at) + '</span>' + (x.halaman ? '<span>dari ' + esc(x.halaman) + '</span>' : '') + '</div>' +
-                '<p class="ms-teks">' + esc(x.isi) + '</p><div class="ms-aksi"><button type="button" class="hs-btn" data-ms="tandai" data-id="' + x.id + '">' + (x.status === 'baru' ? 'Tandai selesai' : 'Buka lagi') + '</button></div></article>';
+                '<p class="ms-teks">' + esc(x.isi) + '</p>' + fotoMasukan(x) + '<div class="ms-aksi"><button type="button" class="hs-btn" data-ms="tandai" data-id="' + x.id + '">' + (x.status === 'baru' ? 'Tandai selesai' : 'Buka lagi') + '</button></div></article>';
         }).join('') + '</div>' : '<div class="hs-kartu hs-kosong">' + (d.length ? 'Tidak ada masukan di bagian ini.' : 'Belum ada masukan. Siswa mengirimnya lewat tombol "Kirim masukan" di halaman siswa, atau "Laporkan soal ini" di pembahasan.') + '</div>';
+    }
+    // Gambar ada di tempat tertutup. Tautannya dibuat saat dibuka dan hanya berlaku satu jam.
+    function fotoMasukan(x) {
+        if (!x.gambar || !x.gambar.length) return '';
+        return '<div class="ms-foto">' + x.gambar.map(function (g, i) { var u = ms.tautan && ms.tautan[g]; return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" title="Buka ukuran penuh"><img src="' + esc(u) + '" alt="Gambar ' + (i + 1) + ' dari ' + escAttr(x.email) + '" loading="lazy"></a>' : '<span>' + (ms.tautan ? 'Gambar ' + (i + 1) + ' tidak bisa dimuat.' : 'Memuat gambar...') + '</span>'; }).join('') + '</div>';
+    }
+    async function muatTautanFoto() {
+        var nama = []; ms.data.forEach(function (x) { (x.gambar || []).forEach(function (g) { nama.push(g); }); });
+        if (!nama.length) return;
+        var hasil = {};
+        for (var i = 0; i < nama.length; i += 200) {
+            var r = await sb.storage.from('masukan').createSignedUrls(nama.slice(i, i + 200), 3600).then(function (x) { return x; }, function () { return { error: true }; });
+            (r.data || []).forEach(function (x) { if (x.signedUrl) hasil[x.path] = x.signedUrl; });
+        }
+        ms.tautan = hasil; gambarMasukan();
     }
     async function muatMasukan() {
         ms.galat = false; gambarMasukan();
-        var r = await sb.from('masukan').select('id, dibuat_at, email, jenis, isi, tryout_id, soal_id, halaman, perangkat, status').order('id', { ascending: false }).limit(1000).then(function (x) { return x; }, function () { return { error: true }; });
+        var r = await sb.from('masukan').select('id, dibuat_at, email, jenis, isi, tryout_id, soal_id, halaman, perangkat, status, gambar').order('id', { ascending: false }).limit(1000).then(function (x) { return x; }, function () { return { error: true }; });
         if (r.error) ms.galat = true; else ms.data = r.data || [];
         gambarMasukan();
+        if (!ms.galat) await muatTautanFoto();
     }
     el('bagian-masukan').addEventListener('click', async function (ev) {
         var b = ev.target.closest('[data-ms]'); if (!b) return;
@@ -1241,7 +1258,7 @@
     el('ms-csv').onclick = function () {
         // Sel yang diawali = + - @ diberi kutip, supaya tidak dijalankan sebagai rumus di Excel.
         var sel = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-        var baris = [['Waktu', 'Email', 'Jenis', 'TO', 'Soal', 'Isi', 'Halaman', 'Perangkat', 'Status']].concat((ms.data || []).map(function (x) { return [waktu(x.dibuat_at), x.email, JENIS_MASUKAN[x.jenis], x.tryout_id, x.soal_id, x.isi, x.halaman, x.perangkat, x.status]; }));
+        var baris = [['Waktu', 'Email', 'Jenis', 'TO', 'Soal', 'Isi', 'Halaman', 'Perangkat', 'Status', 'Jumlah gambar']].concat((ms.data || []).map(function (x) { return [waktu(x.dibuat_at), x.email, JENIS_MASUKAN[x.jenis], x.tryout_id, x.soal_id, x.isi, x.halaman, x.perangkat, x.status, (x.gambar || []).length]; }));
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + baris.map(function (r) { return r.map(sel).join(','); }).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
         a.download = 'masukan-siswa.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     };
