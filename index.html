@@ -1393,10 +1393,7 @@
     overlay.onclick = function () { bukaMenu(false); };
 
     // ---------- Sesi: logout otomatis setelah 30 menit tanpa aktivitas ----------
-    // NILAI UJI SEMENTARA. Nilai produksi: BATAS_MENIT 30, PERINGATAN_MENIT 29.
-    // Dinaikkan supaya pengujian tidak terputus. Kembalikan sebelum dipakai sungguhan.
-    // Dicatat di dokumen project NILAI-UJI-SEMENTARA.md.
-    var BATAS_MENIT = 480, PERINGATAN_MENIT = 475;   // produksi: 30 dan 29
+    var BATAS_MENIT = 30, PERINGATAN_MENIT = 29;
     var lastAktif = Date.now();
     var timerSesi = null;
     function catatAktivitas() {
