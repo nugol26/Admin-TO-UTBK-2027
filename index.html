@@ -221,6 +221,10 @@
             </div>
             <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
         </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nugol-border dark:border-nugol-darkborder p-4">
+            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 flex-1 min-w-[220px]">Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputer Anda saja.</p>
+            <button id="btn-backup-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh backup soal</button>
+        </div>
         <div id="isi-soal" class="space-y-4"></div>
     </div>
     </section>
@@ -1001,6 +1005,44 @@
         URL.revokeObjectURL(a.href);
     }
     el('btn-csv').onclick = unduhCsv;
+
+    // Backup soal, kunci, dan pembahasan semua TO. File dibuat di browser admin dan langsung tersimpan di komputernya.
+    // konten dan jawaban ditulis sebagai JSON, bentuk yang sama dengan isi tabel, supaya bisa dimasukkan kembali.
+    async function unduhBackupSoal() {
+        var b = el('btn-backup-soal');
+        var kolom = ['tryout_id', 'id', 'subtes', 'nomor', 'tipe', 'tingkat', 'bobot', 'konten', 'jawaban', 'pembahasan'];
+        b.disabled = true; b.textContent = 'Menyiapkan file';
+        try {
+            var baris = [kolom.join(',')];
+            var hitung = [];
+            for (var i = 0; i < daftarTO.length; i++) {
+                var id = daftarTO[i].id;
+                var j = await panggil({ aksi: 'admin_soal_list', tryout_id: id });
+                var soal = j.soal || [];
+                var tanpaKunci = soal.filter(function (s) { return s.jawaban == null; }).length;
+                hitung.push(id + ' ' + soal.length + ' soal' + (tanpaKunci ? ' (' + tanpaKunci + ' tanpa kunci)' : ''));
+                soal.forEach(function (s) {
+                    baris.push([id, s.id, s.subtes, s.nomor, s.tipe, s.tingkat || '', s.bobot || '',
+                        JSON.stringify(s.konten), JSON.stringify(s.jawaban), s.pembahasan || '']
+                        .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+                });
+            }
+            var d = new Date();
+            function p(n) { return (n < 10 ? '0' : '') + n; }
+            var a = document.createElement('a');
+            var url = URL.createObjectURL(new Blob(['\uFEFF' + baris.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+            a.href = url;
+            a.download = 'backup-soal-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.csv';
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+            pesanUmum('Backup diunduh: ' + hitung.join(', ') + '.');
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        } finally {
+            b.disabled = false; b.textContent = 'Unduh backup soal';
+        }
+    }
+    el('btn-backup-soal').onclick = unduhBackupSoal;
 
     // ---------- Akun admin ----------
     var emailSaya = '';
