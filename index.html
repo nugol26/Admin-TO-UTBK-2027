@@ -637,12 +637,12 @@
         if (!t) return;
         if (status === 'ditutup' && t.berjalan > 0) {
             var ya = confirm('Ada ' + t.berjalan + ' peserta yang sedang mengerjakan TO ini.\n' +
-                'Menutup TO akan membuat soal tidak bisa dimuat bagi mereka. Lanjutkan?');
+                'Mereka tetap bisa menyelesaikannya, tetapi tidak ada lagi yang bisa memulai. Lanjutkan?');
             if (!ya) return;
         }
         try {
-            await panggil({ aksi: 'admin_tryout_status', tryout_id: t.id, status: status });
-            pesanUmum('Status ' + t.id + ' diubah menjadi ' + status + '.');
+            var j = await panggil({ aksi: 'admin_tryout_status', tryout_id: t.id, status: status });
+            pesanUmum(t.id + ' ' + status + '.' + (status === 'dibuka' && j.kadaluarsa_at ? ' Menutup sendiri ' + waktu(j.kadaluarsa_at) + ' WIB. Tanggalnya bisa diubah di bawah.' : ''));
             await muatDaftarTO(t.id);
             muatHasil();
         } catch (e) {
@@ -650,11 +650,13 @@
         }
     }
 
-    // Toggle: Aktif = dibuka, Nonaktif = draft. Aktif hanya boleh bila soal lengkap.
+    // Toggle: Aktif = dibuka, Nonaktif = ditutup. Aktif hanya boleh bila soal lengkap.
+    // Jangan kembali ke draft: TO draft dilewati saat server memeriksa syarat TO berikutnya,
+    // jadi siswa bisa masuk TO berikutnya tanpa Mikrocek dan Remedial.
     async function togglePublikasi() {
         var t = pilihanTO();
         if (!t) return;
-        if (t.status === 'dibuka') { await ubahStatus('draft'); return; }
+        if (t.status === 'dibuka') { await ubahStatus('ditutup'); return; }
         if (t.kadaluarsa_at && new Date(t.kadaluarsa_at).getTime() <= Date.now()) {
             pesanUmum('Tanggal kadaluarsa TO ini sudah lewat. Atur tanggal baru dulu.', true);
             return;
