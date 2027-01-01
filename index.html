@@ -157,6 +157,7 @@
         .hs-soal { border-top: 1px solid var(--ps-garis); padding: 11px 0; font-size: 14.5px; } .hs-soal div { display: flex; justify-content: space-between; gap: 12px; } .hs-soal div span:last-child { white-space: nowrap; color: var(--ps-halus); }
         .hs-soal i { display: block; height: 7px; margin-top: 8px; border-radius: 3px; background: var(--ps-garis); overflow: hidden; } .hs-soal i u { display: block; height: 100%; background: var(--ps-merah); }
         .hs-ket { margin: 4px 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--ps-halus); }
+        .hs-ulang { padding: 14px 16px; border: 1.5px solid #C8A27A; border-radius: 14px; background: var(--ps-sorot); font-size: 14.5px; line-height: 1.5; } .hs-ulang div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .hs .hs-btn.utama { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); }
         .hs-kosong { padding: 26px 16px; font-size: 15px; line-height: 1.5; color: var(--ps-halus); }
         @media (max-width: 999px) { .hs-isi[data-tab="siswa"] .hs-kanan, .hs-isi[data-tab="soal"] .hs-kiri { display: none; } }
         @media (min-width: 1000px) {
@@ -354,6 +355,7 @@
             <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 flex-1 min-w-[220px]">Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputer Anda saja.</p>
             <button id="btn-backup-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh backup soal</button>
         </div>
+        <div id="nilai-ulang" class="hs hidden" role="status"></div>
         <div id="isi-soal" class="space-y-4"></div>
     </div>
     </section>
@@ -969,15 +971,41 @@
         }
         pesan.textContent = 'Menyimpan…';
         try {
-            await panggil({
+            var j = await panggil({
                 aksi: 'admin_soal_ubah', tryout_id: pilihanTO().id, soal_id: s.id,
                 konten: konten, jawaban: jawaban, pembahasan: el('us-pembahasan').value,
             });
             pesanUmum('Soal ' + s.id + ' tersimpan.', false);
+            tawarkanNilaiUlang(pilihanTO().id, s.id, j);
             await muatSoal();
         } catch (e) {
             pesan.textContent = teksError(e.error, e.status);
         }
+    }
+
+    // Kunci yang dibetulkan hanya berlaku untuk percobaan baru. Kalau ada siswa yang sudah dinilai dengan kunci lama,
+    // admin ditawari menilai ulang soal itu.
+    function tawarkanNilaiUlang(to, soalId, j) {
+        var box = el('nilai-ulang'), n = (j && j.kunci_lama) || 0, lewat = (j && j.dilewati) || 0;
+        box.classList.toggle('hidden', !n && !lewat);
+        if (!n && !lewat) { box.innerHTML = ''; return; }
+        var catatan = lewat ? lewat + ' percobaan tidak bisa dinilai ulang, karena isi soal yang dulu mereka kerjakan berbeda dengan yang sekarang.' : '';
+        box.innerHTML = '<div class="hs-ulang">' + (n ? '<b>' + n + ' percobaan ' + esc(to) + ' dinilai dengan kunci ' + esc(soalId) + ' yang lama.</b> Nilai mereka bisa naik atau turun kalau dinilai ulang. Jawaban siswa tidak berubah. ' : '') + esc(catatan) +
+            '<div>' + (n ? '<button type="button" class="hs-btn utama" data-ulang="ya">Nilai ulang ' + n + ' percobaan</button><button type="button" class="hs-btn" data-ulang="tidak">Biarkan nilai lama</button>' : '<button type="button" class="hs-btn" data-ulang="tidak">Tutup</button>') + '</div></div>';
+        box.onclick = async function (ev) {
+            var b = ev.target.closest('[data-ulang]'); if (!b || b.disabled) return;
+            if (b.getAttribute('data-ulang') === 'tidak') { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.querySelectorAll('button').forEach(function (x) { x.disabled = true; }); b.textContent = 'Menilai ulang...';
+            try {
+                var r = await panggil({ aksi: 'admin_soal_nilai_ulang', tryout_id: to, soal_id: soalId });
+                box.classList.add('hidden'); box.innerHTML = '';
+                pesanUmum(r.dinilai + ' percobaan dinilai ulang: ' + r.naik + ' naik, ' + r.turun + ' turun.' + (r.gagal ? ' ' + r.gagal + ' gagal. Simpan soalnya lagi untuk mengulang.' : ''), !!r.gagal);
+            } catch (e) {
+                box.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); b.textContent = 'Coba lagi';
+                pesanUmum(teksError(e.error, e.status), true);
+            }
+        };
+        box.scrollIntoView({ block: 'nearest' });
     }
 
     function renderTabSoal() {
