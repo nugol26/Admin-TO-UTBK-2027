@@ -315,7 +315,11 @@
     var THEME_STORAGE = 'nugol_to_utbk_theme';
     var SUBTES = ['PU', 'PK', 'PM'];
 
-    var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    // Sesi admin disimpan terpisah dari sesi siswa. Ketiga halaman berbagi domain yang sama,
+    // jadi tanpa kunci sendiri, login di panel admin ikut terbawa ke menu siswa (dan sebaliknya).
+    var sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { storageKey: 'nugol-admin-auth', persistSession: true, autoRefreshToken: true },
+    });
     var el = function (id) { return document.getElementById(id); };
     var dataTerakhir = [];
     var daftarTO = [];
