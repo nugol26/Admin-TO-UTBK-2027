@@ -165,6 +165,7 @@
             .hs .hs-pilih button { min-height: 38px; }
             .hs-rata { grid-template-columns: 190px minmax(0, 1fr) 128px; gap: 14px; } .hs-rata .pendek { display: none; } .hs-rata .panjang { display: inline; } .hs-rata > span:last-child b { font-size: 24px; } .hs-balok { height: 14px; }
             .hs-isi { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-top: 18px; }
+            .hs-ke { display: none; }
             .hs-judul { display: grid; padding: 10px 18px; font-size: 13px; color: var(--ps-halus); }
             .hs .hs-baris, .hs-judul { grid-template-columns: minmax(0, 1fr) 74px 74px 74px minmax(0, 170px); gap: 12px; }
             .hs .hs-baris { grid-template-areas: "nama pu pk pm st"; padding: 8px 18px; min-height: 62px; } .hs .hs-baris:first-of-type { border-top: 1px solid var(--ps-garis); } .hs button.hs-baris:hover { background: var(--ps-latar); }
@@ -1127,12 +1128,12 @@
         var bisaBuka = !el('nav-peserta').classList.contains('hidden');
         var daftar = urut.map(function (r) {
             var s = hsStatus(r), nama = r.nama || r.email || r.nomor_peserta, tag = bisaBuka && r.email ? 'button' : 'div';
-            return '<' + tag + (tag === 'button' ? ' type="button" data-hs="buka" data-nilai="' + esc(r.email) + '"' : '') + ' class="hs-baris"><span><b>' + esc(nama) + (r.ke > 1 ? ' (percobaan ke-' + r.ke + ')' : '') + '</b><small>' + waktu(r.selesai_at || r.mulai_at) + '</small></span>' +
+            return '<' + tag + (tag === 'button' ? ' type="button" data-hs="buka" data-nilai="' + esc(r.email) + '"' : '') + ' class="hs-baris"><span><b>' + esc(nama) + '</b><small>' + (r.ke > 1 ? 'Percobaan ke-' + r.ke + ', ' : '') + waktu(r.selesai_at || r.mulai_at) + '</small></span>' +
                 SUBTES.map(function (k) {
                     var n = r.subtes && r.subtes[k]; if (!n) return '<span class="hs-angka"><em>' + k + '</em><b>–</b></span>';
                     var ket = n.indikator || ketNilai(angkaNilai(n));
                     return '<span class="hs-angka ' + ket.split(' ')[0] + '"><em>' + k + '</em><b>' + angkaNilai(n) + '</b><small>' + esc(ket) + '</small></span>';
-                }).join('') + '<span class="hs-st ' + s[0] + '">' + esc(s[1]) + '</span></' + tag + '>';
+                }).join('') + '<span class="hs-st ' + s[0] + '">' + (r.ke > 1 ? '<span class="hs-ke">Percobaan ke-' + r.ke + '. </span>' : '') + esc(s[1]) + '</span></' + tag + '>';
         }).join('');
         var soal = ((hs.sering && hs.sering.soal) || []).slice(0, 8), n = (hs.sering && hs.sering.siswa) || 0;
         var kanan = '<div class="hs-kartu hs-kanan"><h2>Soal yang paling sering salah</h2>' + (soal.length ? '<p class="hs-ket">Kosong ikut dihitung. Bahas yang teratas dulu.</p>' + soal.map(function (x) {
