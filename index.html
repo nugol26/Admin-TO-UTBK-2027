@@ -17,7 +17,11 @@
         body input, body select, body textarea { font-size: 16px; }
         body label input { font-weight: 500; }
         /* Isian otomatis Chrome memakai huruf dan warna bawaannya sendiri. Disamakan dengan isian biasa. */
-        body input:-webkit-autofill::first-line { font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 500; }
+        /* Sebelum ada klik, Chrome menggambar isian otomatis dengan Arial 13,33px yang tidak bisa diubah. Kolom masuk memakai
+           ukuran yang sama lalu diperbesar 1,2 kali, jadi tulisannya tetap 16px sebelum dan sesudah klik. Tidak untuk iPhone. */
+        @supports (zoom: 1.2) and (not (-webkit-touch-callout: none)) {
+            body #form-masuk input { zoom: 1.2; font-size: 13.3333px; font-weight: 400; letter-spacing: -0.015em; min-height: 35px; margin-top: 3.3333px; padding-left: 10px; border-width: 0.8333px; border-radius: 10px; }
+        }
         body input:-webkit-autofill, body input:-webkit-autofill:hover, body input:-webkit-autofill:focus { -webkit-text-fill-color: #1F3D2B; caret-color: #1F3D2B; box-shadow: 0 0 0 100px #F4ECE1 inset; }
         .dark body input:-webkit-autofill, .dark body input:-webkit-autofill:hover, .dark body input:-webkit-autofill:focus { -webkit-text-fill-color: #F4ECE1; caret-color: #F4ECE1; box-shadow: 0 0 0 100px #16291E inset; }
     </style>
@@ -368,7 +372,7 @@
             <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nugol-border dark:border-nugol-darkborder p-4">
-            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 flex-1 min-w-[220px]">Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputer Anda saja.</p>
+            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 flex-1 min-w-[220px]">Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputer Anda saja.<span id="hasil-backup" class="hidden mt-2 font-bold text-nugol dark:text-nugol-bone" role="status"></span></p>
             <button id="btn-backup-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh backup soal</button>
         </div>
         <div id="nilai-ulang" class="hs hidden" role="status"></div>
@@ -511,6 +515,7 @@
         pesanTimer = setTimeout(function () { pesanUmum(''); }, galat ? 10000 : 5000);
     }
     var PESAN_ERROR = {
+        'daftar_to_kosong': 'Daftar TO belum termuat. Muat ulang halaman, lalu coba lagi.',
         'to_sedang_dibuka': 'TO ini sedang dibuka, jadi soal dan kunci tidak bisa diubah. Tutup dulu TO-nya.',
         'ada_percobaan_berjalan': 'Masih ada siswa yang sedang mengerjakan TO ini. Tunggu sampai selesai.',
         'soal_tidak_ditemukan': 'Soal itu tidak ada di TO ini.',
@@ -1270,8 +1275,11 @@
     async function unduhBackupSoal() {
         var b = el('btn-backup-soal');
         var kolom = ['tryout_id', 'id', 'subtes', 'nomor', 'tipe', 'tingkat', 'bobot', 'konten', 'jawaban', 'pembahasan'];
+        var info = el('hasil-backup');
+        function catat(teks) { info.textContent = teks; info.classList.remove('hidden'); info.style.display = 'block'; }
         b.disabled = true; b.textContent = 'Menyiapkan file';
         try {
+            if (!daftarTO.length) throw { error: 'daftar_to_kosong' };
             var baris = [kolom.join(',')];
             var hitung = [];
             for (var i = 0; i < daftarTO.length; i++) {
@@ -1294,9 +1302,9 @@
             a.download = 'backup-soal-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + '.csv';
             a.click();
             setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-            pesanUmum('Backup diunduh: ' + hitung.join(', ') + '.');
+            catat('Backup terakhir diunduh pukul ' + p(d.getHours()) + '.' + p(d.getMinutes()) + ': ' + hitung.join(', ') + '. Nama file: ' + a.download);
         } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
+            catat('Backup gagal. ' + teksError(e.error, e.status));
         } finally {
             b.disabled = false; b.textContent = 'Unduh backup soal';
         }
