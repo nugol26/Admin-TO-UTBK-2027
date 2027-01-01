@@ -59,8 +59,8 @@
         section[id^="bagian-"], #bagian-login { scroll-margin-top: 1.5rem; }
         @media (prefers-reduced-motion: reduce) { .anim-masuk { animation: none; } }
         /* ==================== Menu Peserta: satu daftar, rincian di samping (laptop) atau satu layar sendiri (ponsel) ==================== */
-        .ps { --ps-teks: #1F3D2B; --ps-halus: #5B6356; --ps-kartu: #FAF6F0; --ps-latar: #F4ECE1; --ps-garis: #E2D5C3; --ps-garis2: #D3C4AD; --ps-isian: #FFFFFF; --ps-utama: #1F3D2B; --ps-utama-teks: #F4ECE1; --ps-sorot: #EFE4D2; --ps-merah: #A94438; --ps-merah-bg: #F8ECE8; --ps-hijau: #2F5A3D; --ps-cukup: #7A5426; color: var(--ps-teks); }
-        .dark .ps { --ps-teks: #F4ECE1; --ps-halus: #BFC7B9; --ps-kartu: #1F3D2B; --ps-latar: #16291E; --ps-garis: #2F523C; --ps-garis2: #4A6352; --ps-isian: #16291E; --ps-utama: #C8A27A; --ps-utama-teks: #16291E; --ps-sorot: #2A4D38; --ps-merah: #F0A79B; --ps-merah-bg: #3B2A25; --ps-hijau: #A9D3B5; --ps-cukup: #E3C199; }
+        .ps, .hs { --ps-teks: #1F3D2B; --ps-halus: #5B6356; --ps-kartu: #FAF6F0; --ps-latar: #F4ECE1; --ps-garis: #E2D5C3; --ps-garis2: #D3C4AD; --ps-isian: #FFFFFF; --ps-utama: #1F3D2B; --ps-utama-teks: #F4ECE1; --ps-sorot: #EFE4D2; --ps-merah: #A94438; --ps-merah-bg: #F8ECE8; --ps-hijau: #2F5A3D; --ps-cukup: #7A5426; color: var(--ps-teks); }
+        .dark .ps, .dark .hs { --ps-teks: #F4ECE1; --ps-halus: #BFC7B9; --ps-kartu: #1F3D2B; --ps-latar: #16291E; --ps-garis: #2F523C; --ps-garis2: #4A6352; --ps-isian: #16291E; --ps-utama: #C8A27A; --ps-utama-teks: #16291E; --ps-sorot: #2A4D38; --ps-merah: #F0A79B; --ps-merah-bg: #3B2A25; --ps-hijau: #A9D3B5; --ps-cukup: #E3C199; }
         .ps input, .ps textarea { font-family: inherit; }
         .ps button { font: inherit; color: inherit; cursor: pointer; }
         .ps button:focus-visible, .ps input:focus-visible, .ps textarea:focus-visible { outline: 3px solid #C8A27A; outline-offset: 2px; }
@@ -124,6 +124,51 @@
         .ps-hitung div { border-top: 3px solid var(--ps-utama); padding-top: 7px; font-size: 13px; color: var(--ps-halus); } .ps-hitung div:nth-child(2) { border-color: #C8A27A; } .ps-hitung div:nth-child(3) { border-color: var(--ps-merah); }
         .ps-hitung b { display: block; font-size: 24px; line-height: 1.1; color: var(--ps-teks); }
         .ps-jadi { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; border-top: 1px solid var(--ps-garis); padding: 11px 0; font-size: 14.5px; overflow-wrap: anywhere; }
+        /* Menu Hasil */
+        .hs button { font: inherit; color: inherit; cursor: pointer; }
+        .hs button:focus-visible { outline: 3px solid #C8A27A; outline-offset: 2px; }
+        .hs-kepala { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 14px; }
+        .hs h1 { flex: 1 1 auto; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+        .hs h2 { font-size: 16px; line-height: 1.35; font-weight: 700; } .hs h2 small { font-size: 14px; font-weight: 500; color: var(--ps-halus); }
+        .hs .hs-btn { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: transparent; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+        .hs .hs-btn:disabled { opacity: .5; cursor: default; }
+        .hs-pilih { display: flex; gap: 4px; padding: 4px; border: 1.5px solid var(--ps-garis2); border-radius: 12px; background: var(--ps-kartu); overflow-x: auto; }
+        .hs .hs-pilih button { flex: 1 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+        .hs .hs-pilih button[aria-pressed="true"] { background: var(--ps-utama); color: var(--ps-utama-teks); }
+        #hs-to { flex: 1 1 100%; order: 3; }
+        .hs-kartu { border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-kartu); padding: 16px; }
+        .hs-rata { display: grid; grid-template-columns: 30px minmax(0, 1fr) 112px; align-items: center; gap: 12px; margin-top: 10px; font-size: 14.5px; font-weight: 600; }
+        .hs-rata .panjang { display: none; }
+        .hs-balok { position: relative; height: 12px; border-radius: 4px; background: var(--ps-garis); overflow: hidden; }
+        .hs-balok i { display: block; height: 100%; background: var(--ps-merah); } .hs-balok.Cukup i { background: #C8A27A; } .hs-balok.Baik i { background: #4F7A5C; } .hs-balok.Luar i { background: #1F3D2B; } .dark .hs-balok.Baik i, .dark .hs-balok.Luar i { background: #8FC3A0; }
+        .hs-balok::after { content: ''; position: absolute; top: 0; bottom: 0; left: 70%; width: 2px; background: var(--ps-kartu); }
+        .hs-rata > span:last-child { white-space: nowrap; } .hs-rata > span:last-child b { font-size: 20px; } .hs-rata > span:last-child span { font-size: 13px; }
+        .hs .Kurang > span, .hs .Kurang > small { color: var(--ps-merah); } .hs .Cukup > span, .hs .Cukup > small { color: var(--ps-cukup); } .hs .Baik > span, .hs .Baik > small, .hs .Luar > span, .hs .Luar > small { color: var(--ps-hijau); }
+        #hs-tab { margin: 14px 0 10px; }
+        .hs-atas-daftar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+        .hs-daftar { border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-kartu); overflow: hidden; }
+        .hs-judul { display: none; }
+        .hs .hs-baris { display: grid; grid-template-columns: minmax(0, 1fr) 38px 38px 38px; grid-template-areas: "nama pu pk pm" "st pu pk pm"; column-gap: 8px; align-items: center; width: 100%; min-height: 66px; padding: 9px 16px; border: 0; border-top: 1px solid var(--ps-garis); background: transparent; text-align: left; }
+        .hs .hs-baris:first-of-type { border-top: 0; }
+        .hs-baris > span:nth-child(1) { grid-area: nama; min-width: 0; align-self: end; } .hs-baris > span:nth-child(2) { grid-area: pu; } .hs-baris > span:nth-child(3) { grid-area: pk; } .hs-baris > span:nth-child(4) { grid-area: pm; }
+        .hs-baris > span:nth-child(1) b { display: block; font-size: 15.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hs-baris > span:nth-child(1) small { display: none; font-size: 13px; color: var(--ps-halus); }
+        .hs-angka { text-align: left; } .hs-angka em { display: block; font-style: normal; font-size: 12px; color: var(--ps-halus); } .hs-angka b { display: block; font-size: 18px; line-height: 1.2; font-weight: 700; } .hs-angka small { display: none; font-size: 12.5px; font-weight: 600; }
+        .hs-st { grid-area: st; align-self: start; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--ps-halus); } .hs-st.tuntas { color: var(--ps-hijau); } .hs-st.tertahan { color: var(--ps-merah); }
+        .hs-soal { border-top: 1px solid var(--ps-garis); padding: 11px 0; font-size: 14.5px; } .hs-soal div { display: flex; justify-content: space-between; gap: 12px; } .hs-soal div span:last-child { white-space: nowrap; color: var(--ps-halus); }
+        .hs-soal i { display: block; height: 7px; margin-top: 8px; border-radius: 3px; background: var(--ps-garis); overflow: hidden; } .hs-soal i u { display: block; height: 100%; background: var(--ps-merah); }
+        .hs-ket { margin: 4px 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--ps-halus); }
+        .hs-kosong { padding: 26px 16px; font-size: 15px; line-height: 1.5; color: var(--ps-halus); }
+        @media (max-width: 999px) { .hs-isi[data-tab="siswa"] .hs-kanan, .hs-isi[data-tab="soal"] .hs-kiri { display: none; } }
+        @media (min-width: 1000px) {
+            #hs-to { flex: 0 1 auto; order: 0; } .hs h1 { flex: 0 0 auto; } .hs-kepala .hs-sela { flex: 1 1 auto; } #hs-tab { display: none; }
+            .hs .hs-pilih button { min-height: 38px; }
+            .hs-rata { grid-template-columns: 190px minmax(0, 1fr) 128px; gap: 14px; } .hs-rata .pendek { display: none; } .hs-rata .panjang { display: inline; } .hs-rata > span:last-child b { font-size: 24px; } .hs-balok { height: 14px; }
+            .hs-isi { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-top: 18px; }
+            .hs-judul { display: grid; padding: 10px 18px; font-size: 13px; color: var(--ps-halus); }
+            .hs .hs-baris, .hs-judul { grid-template-columns: minmax(0, 1fr) 74px 74px 74px minmax(0, 170px); gap: 12px; }
+            .hs .hs-baris { grid-template-areas: "nama pu pk pm st"; padding: 8px 18px; min-height: 62px; } .hs .hs-baris:first-of-type { border-top: 1px solid var(--ps-garis); } .hs button.hs-baris:hover { background: var(--ps-latar); }
+            .hs-baris > span:nth-child(1), .hs-st { align-self: center; } .hs-st { margin: 0; font-size: 14px; } .hs-baris > span:nth-child(1) small, .hs-angka small { display: block; } .hs-angka em { display: none; }
+        }
         @media (min-width: 1000px) {
             .ps { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
             .ps-saring { gap: 8px; } .ps .ps-saring button { padding: 6px 12px; } .ps-saring span { font-size: 13.5px; }
@@ -380,13 +425,12 @@
     </section>
 
     <!-- Hasil peserta -->
-    <section id="bagian-hasil" class="hidden space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <p id="sub" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75"></p>
-            <div class="flex gap-2">
-                <button id="btn-muat" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Muat ulang</button>
-                <button id="btn-csv" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh CSV</button>
-            </div>
+    <section id="bagian-hasil" class="hs hidden">
+        <div class="hs-kepala">
+            <h1>Hasil</h1>
+            <div id="hs-to" class="hs-pilih" role="group" aria-label="Pilih TO"></div>
+            <span class="hs-sela"></span>
+            <button id="btn-csv" type="button" class="hs-btn">Unduh CSV</button>
         </div>
         <div id="isi"></div>
     </section>
@@ -1010,95 +1054,96 @@
     };
 
     // ---------- Hasil peserta ----------
-    // Progres mikrocek dan remedial per percobaan. Null atau tidak_perlu ditampilkan sebagai strip.
-    function labelProgres(nilai) {
-        var gaya = {
-            selesai: 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg',
-            belum: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200'
-        };
-        var teks = { selesai: 'Selesai', belum: 'Belum' };
-        if (!nilai || nilai === 'tidak_perlu') return '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>';
-        return '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + gaya[nilai] + '">' + teks[nilai] + '</span>';
-    }
-
-    // Nilai berbobot (0 sampai 100) dan keterangannya, sama dengan yang dilihat siswa. Jumlah benar tetap ada di bawahnya.
-    var WARNA_KET = { 'Kurang': 'text-red-700 dark:text-red-300', 'Cukup': 'text-amber-800 dark:text-amber-200', 'Baik': 'text-green-800 dark:text-green-300', 'Luar biasa': 'text-green-800 dark:text-green-300' };
+    // TO dipilih di halaman ini, terpisah dari pilihan di Kelola TO. Nilai berbobot, sama dengan yang dilihat siswa.
+    // Rata-rata memakai percobaan pertama saja, karena soal pengulangan sama.
+    var NAMA_SUBTES = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
+    var hs = { to: '', urut: 'rendah', tab: 'siswa', sering: null, muat: 0, siap: false };
     function angkaNilai(s) { return Math.round(Number(s.skor_akhir) || 0); }
-    function selNilai(s) {
-        return '<div class="text-base font-extrabold leading-tight">' + angkaNilai(s) + ' <span class="text-xs font-bold ' + (WARNA_KET[s.indikator] || '') + '">' + esc(s.indikator || '') + '</span></div>' +
-            '<div class="text-xs opacity-75">' + s.benar + ' / ' + s.total + ' benar</div>';
+    function ketNilai(v) { return v >= 90 ? 'Luar biasa' : v >= 80 ? 'Baik' : v >= 70 ? 'Cukup' : 'Kurang'; }
+    function hsRata(r) {
+        var ada = SUBTES.filter(function (k) { return r.subtes && r.subtes[k]; });
+        return ada.length ? ada.reduce(function (a, k) { return a + angkaNilai(r.subtes[k]); }, 0) / ada.length : null;
     }
-
-    function render(rows) {
-        dataTerakhir = rows;
+    function hsPilih(id, label, daftar, aktif) {
+        return daftar.map(function (x) { return '<button type="button" data-hs="' + id + '" data-nilai="' + esc(x[0]) + '" aria-pressed="' + (x[0] === aktif) + '">' + esc(x[1]) + '</button>'; }).join('');
+    }
+    function hsStatus(r) {
+        if (r.status !== 'selesai') return ['', 'Sedang mengerjakan'];
+        if (r.rilis_at && new Date(r.rilis_at).getTime() > Date.now()) return ['', 'Menunggu hasil keluar'];
+        if (r.mikrocek === 'belum') return ['tertahan', 'Mikrocek belum diisi'];
+        if (r.remedial === 'belum') return ['tertahan', 'Remedial ' + (r.remedial_maju || 'belum selesai')];
+        return ['tuntas', 'Tuntas'];
+    }
+    function render() {
+        el('hs-to').innerHTML = hsPilih('to', 'Pilih TO', daftarTO.map(function (t) { return [t.id, t.id]; }), hs.to);
+        var rows = dataTerakhir, selesai = rows.filter(function (r) { return r.status === 'selesai'; });
+        el('btn-csv').disabled = !rows.length;
+        if (!hs.siap) { el('isi').innerHTML = '<div class="hs-kartu hs-kosong"><span class="spinner"></span>Memuat hasil ' + esc(hs.to) + '...</div>'; return; }
         if (!rows.length) {
-            el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada peserta yang memulai TO ini.</div>';
+            el('isi').innerHTML = '<div class="hs-kartu hs-kosong">Belum ada siswa yang mengerjakan TO ini. Hasilnya muncul di sini begitu siswa pertama submit.</div>';
             return;
         }
-        var hitung = { selesai: 0, berjalan: 0, mikrocekBelum: 0, remedialBelum: 0 };
-        rows.forEach(function (r) {
-            if (r.status === 'selesai') hitung.selesai += 1; else hitung.berjalan += 1;
-            if (r.mikrocek === 'belum') hitung.mikrocekBelum += 1;
-            if (r.remedial === 'belum') hitung.remedialBelum += 1;
+        var pertama = selesai.filter(function (r) { return !(r.ke > 1); });
+        var tertahan = selesai.filter(function (r) { return hsStatus(r)[0] === 'tertahan'; }).length;
+        var atas = pertama.length ? '<div class="hs-kartu"><h2>Rata-rata ' + esc(hs.to) + ' <small>' + pertama.length + ' siswa selesai' + (tertahan ? ', ' + tertahan + ' masih tertahan' : '') + '</small></h2>' + SUBTES.map(function (k) {
+            var n = pertama.filter(function (r) { return r.subtes && r.subtes[k]; }); if (!n.length) return '';
+            var v = Math.round(n.reduce(function (a, r) { return a + angkaNilai(r.subtes[k]); }, 0) / n.length), ket = ketNilai(v), c = ket.split(' ')[0];
+            return '<div class="hs-rata"><span><span class="pendek">' + k + '</span><span class="panjang">' + NAMA_SUBTES[k] + '</span></span><span class="hs-balok ' + c + '" role="img" aria-label="rata-rata ' + v + ' dari 100"><i style="width:' + v + '%"></i></span><span class="' + c + '"><b>' + v + '</b> <span>' + ket + '</span></span></div>';
+        }).join('') + '</div>' : '';
+        var urut = rows.slice();
+        if (hs.urut !== 'baru') urut.sort(function (a, b) {
+            var x = hsRata(a), y = hsRata(b);
+            if (x === null || y === null) return (x === null ? 1 : 0) - (y === null ? 1 : 0);
+            return hs.urut === 'rendah' ? x - y : y - x;
         });
-        var CLS_PIL = 'px-3 py-1.5 rounded-full text-xs font-bold border border-nugol-border dark:border-nugol-darkborder bg-nugol-bone dark:bg-nugol-darkbg';
-        var ringkas = '<div class="flex flex-wrap gap-2 mb-3">' +
-            '<span class="' + CLS_PIL + '">' + rows.length + ' percobaan</span>' +
-            '<span class="' + CLS_PIL + '">' + hitung.selesai + ' selesai</span>' +
-            (hitung.berjalan ? '<span class="' + CLS_PIL + '">' + hitung.berjalan + ' berjalan</span>' : '') +
-            (hitung.mikrocekBelum ? '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200">' + hitung.mikrocekBelum + ' belum mikrocek</span>' : '') +
-            (hitung.remedialBelum ? '<span class="px-3 py-1.5 rounded-full text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200">' + hitung.remedialBelum + ' belum remedial</span>' : '') +
-            '</div>';
-        var CLS_CARD = 'bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl shadow-sm';
-        var CLS_TH = 'px-4 py-3 text-left text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand whitespace-nowrap';
-        var CLS_TD = 'px-4 py-3 text-sm font-medium text-nugol dark:text-nugol-bone whitespace-nowrap border-t border-nugol-border dark:border-nugol-darkborder';
-        var h = ringkas + '<div class="' + CLS_CARD + ' overflow-x-auto"><table class="w-full border-collapse"><thead class="sticky top-0 z-10 bg-nugol-bone dark:bg-nugol-darkbg"><tr>' +
-            '<th class="' + CLS_TH + '">No. peserta</th><th class="' + CLS_TH + '">Email</th><th class="' + CLS_TH + '">Status</th>' +
-            '<th class="' + CLS_TH + '">Mikrocek</th><th class="' + CLS_TH + '">Remedial</th>' +
-            '<th class="' + CLS_TH + '">Mulai</th><th class="' + CLS_TH + '">Selesai</th>' +
-            '<th class="' + CLS_TH + '">PU</th><th class="' + CLS_TH + '">PK</th><th class="' + CLS_TH + '">PM</th>' +
-            '<th class="' + CLS_TH + '">Total benar</th></tr></thead><tbody>';
-        rows.forEach(function (r) {
-            var badge = r.status === 'selesai'
-                ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Selesai</span>'
-                : '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-nugol-sand/20 text-nugol dark:text-nugol-sand border border-nugol-sand/60">Berjalan</span>';
-            h += '<tr class="hover:bg-nugol-bone/40 dark:hover:bg-nugol-darkbg/40">' +
-                '<td class="' + CLS_TD + ' font-mono">' + esc(r.nomor_peserta) + '</td>' +
-                '<td class="' + CLS_TD + '">' + esc(r.email) + '</td>' +
-                '<td class="' + CLS_TD + '">' + badge + '</td>' +
-                '<td class="' + CLS_TD + '">' + labelProgres(r.mikrocek) + '</td>' +
-                '<td class="' + CLS_TD + '">' + labelProgres(r.remedial) +
-                    (r.remedial === 'belum' && r.remedial_maju ? '<div class="mt-1 text-xs whitespace-nowrap">' + esc(r.remedial_maju) + ' soal</div>' : '') + '</td>' +
-                '<td class="' + CLS_TD + '">' + waktu(r.mulai_at) + '</td>' +
-                '<td class="' + CLS_TD + '">' + waktu(r.selesai_at) + '</td>';
-            var total = 0, adaSubtes = !!r.subtes;
-            SUBTES.forEach(function (k) {
-                var s = r.subtes && r.subtes[k];
-                if (s) total += s.benar;
-                h += '<td class="' + CLS_TD + '">' + (s ? selNilai(s) : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td>';
-            });
-            h += '<td class="' + CLS_TD + ' font-mono font-extrabold">' + (adaSubtes ? total : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td></tr>';
-        });
-        h += '</tbody></table></div>';
-        el('isi').innerHTML = h;
+        var bisaBuka = !el('nav-peserta').classList.contains('hidden');
+        var daftar = urut.map(function (r) {
+            var s = hsStatus(r), nama = r.nama || r.email || r.nomor_peserta, tag = bisaBuka && r.email ? 'button' : 'div';
+            return '<' + tag + (tag === 'button' ? ' type="button" data-hs="buka" data-nilai="' + esc(r.email) + '"' : '') + ' class="hs-baris"><span><b>' + esc(nama) + (r.ke > 1 ? ' (percobaan ke-' + r.ke + ')' : '') + '</b><small>' + waktu(r.selesai_at || r.mulai_at) + '</small></span>' +
+                SUBTES.map(function (k) {
+                    var n = r.subtes && r.subtes[k]; if (!n) return '<span class="hs-angka"><em>' + k + '</em><b>–</b></span>';
+                    var ket = n.indikator || ketNilai(angkaNilai(n));
+                    return '<span class="hs-angka ' + ket.split(' ')[0] + '"><em>' + k + '</em><b>' + angkaNilai(n) + '</b><small>' + esc(ket) + '</small></span>';
+                }).join('') + '<span class="hs-st ' + s[0] + '">' + esc(s[1]) + '</span></' + tag + '>';
+        }).join('');
+        var soal = ((hs.sering && hs.sering.soal) || []).slice(0, 8), n = (hs.sering && hs.sering.siswa) || 0;
+        var kanan = '<div class="hs-kartu hs-kanan"><h2>Soal yang paling sering salah</h2>' + (soal.length ? '<p class="hs-ket">Kosong ikut dihitung. Bahas yang teratas dulu.</p>' + soal.map(function (x) {
+            return '<div class="hs-soal"><div><span><b>' + esc(x.id) + '</b> ' + esc(x.topic || '') + '</span><span>' + x.salah + ' dari ' + n + '</span></div><i><u style="width:' + Math.round(x.salah / n * 100) + '%"></u></i></div>';
+        }).join('') : '<p class="hs-ket" style="margin-bottom:0">' + (!hs.sering ? 'Daftar ini belum tersedia.' : pertama.length ? 'Belum ada soal yang salah.' : 'Muncul setelah ada siswa yang selesai.') + '</p>') + '</div>';
+        el('isi').innerHTML = atas + '<div id="hs-tab" class="hs-pilih" role="group" aria-label="Tampilan">' + hsPilih('tab', '', [['siswa', 'Per siswa'], ['soal', 'Soal yang sering salah']], hs.tab) + '</div>' +
+            '<div class="hs-isi" data-tab="' + hs.tab + '"><div class="hs-kiri"><div class="hs-atas-daftar"><h2>Nilai per siswa</h2><div class="hs-pilih" role="group" aria-label="Urutkan">' + hsPilih('urut', '', [['rendah', 'Terendah'], ['tinggi', 'Tertinggi'], ['baru', 'Terbaru']], hs.urut) + '</div></div>' +
+            '<div class="hs-daftar"><div class="hs-judul"><span>Siswa</span><span>PU</span><span>PK</span><span>PM</span><span>Setelah TO</span></div>' + daftar + '</div></div>' + kanan + '</div>';
     }
 
     async function muatHasil() {
-        var t = pilihanTO();
-        if (!t) return;
-        el('sub').textContent = 'Memuat data…';
+        if (!daftarTO.length) return;
+        if (!daftarTO.some(function (t) { return t.id === hs.to; })) {
+            // Mulai dari TO yang sedang dibuka, lalu yang terakhir ditutup.
+            var d = daftarTO.filter(function (t) { return t.status === 'dibuka'; }), c = daftarTO.filter(function (t) { return t.status === 'ditutup'; });
+            hs.to = (d[d.length - 1] || c[c.length - 1] || daftarTO[0]).id; hs.siap = false; dataTerakhir = [];
+        }
+        var giliran = ++hs.muat, to = hs.to;
+        render();
         try {
-            var j = await panggil({ aksi: 'admin_daftar', tryout_id: t.id });
-            el('sub').textContent = j.peserta.length + ' percobaan · dimuat ' + waktu(new Date().toISOString());
-            render(j.peserta);
+            var j = await panggil({ aksi: 'admin_daftar', tryout_id: to });
+            if (giliran !== hs.muat) return; // TO sudah diganti selama menunggu
+            dataTerakhir = j.peserta || []; hs.sering = j.sering_salah || null; hs.siap = true;
+            render();
         } catch (e) {
-            el('sub').textContent = '';
-            el('isi').innerHTML = '';
-            pesanUmum(teksError(e.error, e.status), true);
+            if (giliran !== hs.muat) return;
+            if (!hs.siap) el('isi').innerHTML = '<div class="hs-kartu hs-kosong">Hasil belum bisa dimuat. ' + esc(teksError(e.error, e.status)) + '<br><button type="button" class="hs-btn" style="margin-top:12px" data-hs="ulang">Coba lagi</button></div>';
+            else pesanUmum(teksError(e.error, e.status), true);
         }
     }
-
-    el('btn-muat').onclick = muatHasil;
+    el('bagian-hasil').addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-hs]'); if (!b) return;
+        var a = b.getAttribute('data-hs'), v = b.getAttribute('data-nilai');
+        if (a === 'to') { if (v === hs.to) return; hs.to = v; hs.siap = false; dataTerakhir = []; hs.sering = null; muatHasil(); }
+        else if (a === 'urut') { hs.urut = v; render(); }
+        else if (a === 'tab') { hs.tab = v; render(); }
+        else if (a === 'ulang') muatHasil();
+        else if (a === 'buka') { ps.dari = v; tampilView('bagian-peserta'); window.scrollTo(0, 0); }
+    });
 
     function unduhCsv() {
         if (!dataTerakhir.length) return;
@@ -1118,7 +1163,7 @@
         var blob = new Blob(['\uFEFF' + baris.join('\n')], { type: 'text/csv;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'hasil-' + (pilihanTO() ? pilihanTO().id : 'to') + '.csv';
+        a.download = 'hasil-' + (hs.to || 'to') + '.csv';
         a.click();
         URL.revokeObjectURL(a.href);
     }
@@ -1255,7 +1300,7 @@
         return isi + '</div>';
     }
     function psGambarRinci() {
-        var kotak = el('ps-rinci'), balik = '<button type="button" class="ps-balik" data-ps="tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>Peserta</button>';
+        var kotak = el('ps-rinci'), balik = '<button type="button" class="ps-balik" data-ps="tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' + (ps.asal ? 'Hasil' : 'Peserta') + '</button>';
         if (ps.mode === 'tambah') { kotak.innerHTML = balik + psTambah(); psHitung(); return; }
         var p = (ps.data || []).find(function (x) { return x.id === ps.pilih; });
         if (!p) { kotak.innerHTML = balik + '<p class="ps-kosong" style="padding:8px 0">Pilih satu peserta untuk melihat nilai dan kemajuannya.</p>'; return; }
@@ -1310,8 +1355,10 @@
         el('bagian-peserta').classList.remove('rinci');
         document.body.style.overflow = '';
         ps.mode = 'rinci'; ps.tanya = ''; ps.jadi = null;
+        var keHasil = ps.asal && viewAktif === 'bagian-peserta'; ps.asal = '';
         if (terbuka && !dariRiwayat && history.state && history.state.ps) history.back();
         psGambarDaftar(); psGambarRinci();
+        if (keHasil) tampilView('bagian-hasil');
     }
     window.addEventListener('popstate', function () { if (el('bagian-peserta').classList.contains('rinci')) psTutup(true); });
     window.addEventListener('resize', function () { document.body.style.overflow = el('bagian-peserta').classList.contains('rinci') && !psLaptop() && viewAktif === 'bagian-peserta' ? 'hidden' : ''; });
@@ -1319,6 +1366,11 @@
         try {
             var j = await panggil({ aksi: 'admin_peserta_ringkas' });
             ps.data = j.peserta || [];
+            if (ps.dari) {
+                var dicari = ps.data.find(function (p) { return p.email === ps.dari; });
+                ps.dari = '';
+                if (dicari) { ps.pilih = dicari.id; ps.asal = 'hasil'; psBuka('rinci'); return; }
+            }
             if (ps.pilih && !ps.data.some(function (p) { return p.id === ps.pilih; })) ps.pilih = null;
             psGambarDaftar();
             if (ps.mode !== 'tambah') psGambarRinci();
@@ -1340,7 +1392,7 @@
         var a = b.getAttribute('data-ps'), v = b.getAttribute('data-nilai');
         var p = (ps.data || []).find(function (x) { return x.id === ps.pilih; });
         if (a === 'saring') { ps.saring = v; psGambarDaftar(); }
-        else if (a === 'pilih') { ps.pilih = Number(b.getAttribute('data-id')); psBuka('rinci'); }
+        else if (a === 'pilih') { ps.pilih = Number(b.getAttribute('data-id')); ps.asal = ''; psBuka('rinci'); }
         else if (a === 'tambah') { ps.jadi = null; psBuka('tambah'); if (psLaptop()) el('ps-teks').focus(); }
         else if (a === 'tutup') psTutup();
         else if (a === 'minta') { ps.tanya = v; psGambarRinci(); }
@@ -1606,7 +1658,9 @@
         tandaiMenu(id);
         naikkan(el(id));
         // Daftar peserta dimuat saat menunya dibuka, supaya selalu yang terbaru.
-        if (id === 'bagian-peserta') muatPeserta(); else if (el('bagian-peserta').classList.contains('rinci')) psTutup();
+        if (id === 'bagian-peserta') muatPeserta(); else if (id === 'bagian-hasil') muatHasil();
+        if (id !== 'bagian-peserta') ps.dari = '';
+        if (id !== 'bagian-peserta' && el('bagian-peserta').classList.contains('rinci')) psTutup();
     }
     linkNav.forEach(function (a) {
         a.addEventListener('click', function (ev) {
