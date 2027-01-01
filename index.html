@@ -190,6 +190,13 @@
             .ps.rinci .ps-nilai div { background: var(--ps-latar); }
             .ps .ps-balik { display: none; }
         }
+        /* Tablet mendatar: daftar tidak boleh menjepit nama siswa */
+        @media (min-width: 1000px) and (max-width: 1199px) {
+            .ps { grid-template-columns: minmax(0, 1fr) 320px; }
+            .ps .ps-judul-daftar { display: none; }
+            .ps .ps-baris { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nama kotak" "posisi kotak"; gap: 2px 12px; min-height: 72px; } .ps .ps-baris:first-of-type { border-top: 0; }
+            .hs-isi { grid-template-columns: minmax(0, 1fr); } .hs .hs-pilih button { min-height: 44px; }
+        }
     </style>
 </head>
 <body class="bg-nugol-bone text-nugol dark:bg-nugol-darkbg dark:text-nugol-bone antialiased min-h-[100dvh]">
