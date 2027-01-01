@@ -684,6 +684,43 @@
         return esc(teks);
     }
 
+    // Tingkat kesulitan: satu ketukan langsung tersimpan. Bobotnya ditentukan server.
+    var TINGKAT = [['mudah', 'Mudah', 2], ['sedang', 'Sedang', 3], ['sulit', 'Sulit', 5]];
+    function pilihTingkat(s) {
+        return '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Tingkat kesulitan ' + esc(s.id) + '">' +
+            TINGKAT.map(function (x) {
+                var aktif = s.tingkat === x[0];
+                return '<button type="button" data-tingkat="' + x[0] + '" data-tingkat-soal="' + esc(s.id) + '" aria-pressed="' + aktif + '" class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold cursor-pointer border ' +
+                    (aktif ? 'bg-nugol text-nugol-bone border-nugol dark:bg-nugol-sand dark:text-nugol-darkbg dark:border-nugol-sand'
+                           : 'bg-nugol-bone dark:bg-nugol-darkbg border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone') +
+                    '">' + x[1] + (aktif ? ' · bobot ' + x[2] : '') + '</button>';
+            }).join('') + '</div>';
+    }
+    function teksSubSoal() {
+        var n = { mudah: 0, sedang: 0, sulit: 0 };
+        soalTerakhir.forEach(function (s) { if (n[s.tingkat] !== undefined) n[s.tingkat] += 1; });
+        var ada = n.mudah + n.sedang + n.sulit > 0;
+        return soalTerakhir.length + ' soal' + (ada ? ' · ' + n.mudah + ' mudah, ' + n.sedang + ' sedang, ' + n.sulit + ' sulit' : '') +
+            ' · bisa diubah saat TO tidak dibuka dan tidak ada percobaan berjalan';
+    }
+    async function ubahTingkat(b) {
+        var s = soalTerakhir.filter(function (x) { return x.id === b.dataset.tingkatSoal; })[0];
+        if (!s || s.tingkat === b.dataset.tingkat) return;
+        var grup = b.parentNode;
+        grup.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
+        try {
+            var j = await panggil({ aksi: 'admin_soal_tingkat', tryout_id: pilihanTO().id, soal_id: s.id, tingkat: b.dataset.tingkat });
+            s.tingkat = j.tingkat; s.bobot = j.bobot;
+            el('sub-soal').textContent = teksSubSoal();
+        } catch (e) {
+            pesanUmum(teksError(e.error, e.status), true);
+        }
+        // Hanya baris tombol ini yang digambar ulang, supaya posisi layar tidak berpindah.
+        var baru = document.createElement('div');
+        baru.innerHTML = pilihTingkat(s);
+        grup.replaceWith(baru.firstChild);
+    }
+
     function kartuSoal(s) {
         var k = s.konten || {};
         var opsi = k.options || [];
@@ -692,6 +729,7 @@
             '<span class="font-mono">' + esc(s.subtes) + '-' + esc(s.nomor) + '</span>' +
             '<span>· ' + esc(LABEL_TIPE[s.tipe] || s.tipe) + '</span>' +
             (k.topic ? '<span>· ' + esc(k.topic) + '</span>' : '') + '</div>';
+        if (s.tingkat) h += pilihTingkat(s);
         if (k.passage) {
             h += '<div class="text-sm bg-nugol-bone/60 dark:bg-nugol-darkbg/60 rounded-xl p-3">' +
                 '<div class="font-bold text-xs mb-1">' + esc(k.passageTitle || 'Bacaan') + '</div>' +
@@ -841,7 +879,7 @@
                        : 'bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone') +
                 '">' + k + ' (' + hitung[k] + ')</button>';
         }).join('');
-        el('sub-soal').textContent = soalTerakhir.length + ' soal · bisa diubah saat TO tidak dibuka dan tidak ada percobaan berjalan';
+        el('sub-soal').textContent = teksSubSoal();
         var daftar = soalTerakhir.filter(function (s) { return s.subtes === subtesAktif; });
         el('isi-soal').innerHTML = daftar.length
             ? daftar.map(kartuSoal).join('')
@@ -865,6 +903,8 @@
     }
 
     el('isi-soal').addEventListener('click', function (ev) {
+        var bt = ev.target.closest('button[data-tingkat-soal]');
+        if (bt) { ubahTingkat(bt); return; }
         var b = ev.target.closest('button[data-ubah-soal]');
         if (!b) return;
         bukaUbahSoal(b.getAttribute('data-ubah-soal'));
