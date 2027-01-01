@@ -62,7 +62,7 @@
 </head>
 <body class="bg-nugol-bone text-nugol dark:bg-nugol-darkbg dark:text-nugol-bone antialiased min-h-[100dvh]">
 
-<div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row gap-5">
+<div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row gap-5">
 
     <div id="overlay-menu" class="hidden fixed inset-0 z-[55] bg-black/40 md:hidden"></div>
 
@@ -958,6 +958,14 @@
         return '<span class="px-2.5 py-1 rounded-full text-xs font-bold ' + gaya[nilai] + '">' + teks[nilai] + '</span>';
     }
 
+    // Nilai berbobot (0 sampai 100) dan keterangannya, sama dengan yang dilihat siswa. Jumlah benar tetap ada di bawahnya.
+    var WARNA_KET = { 'Kurang': 'text-red-700 dark:text-red-300', 'Cukup': 'text-amber-800 dark:text-amber-200', 'Baik': 'text-green-800 dark:text-green-300', 'Luar biasa': 'text-green-800 dark:text-green-300' };
+    function angkaNilai(s) { return Math.round(Number(s.skor_akhir) || 0); }
+    function selNilai(s) {
+        return '<div class="text-base font-extrabold leading-tight">' + angkaNilai(s) + ' <span class="text-xs font-bold ' + (WARNA_KET[s.indikator] || '') + '">' + esc(s.indikator || '') + '</span></div>' +
+            '<div class="text-xs opacity-75">' + s.benar + ' / ' + s.total + ' benar</div>';
+    }
+
     function render(rows) {
         dataTerakhir = rows;
         if (!rows.length) {
@@ -1004,7 +1012,7 @@
             SUBTES.forEach(function (k) {
                 var s = r.subtes && r.subtes[k];
                 if (s) total += s.benar;
-                h += '<td class="' + CLS_TD + ' font-mono">' + (s ? s.benar + ' / ' + s.total : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td>';
+                h += '<td class="' + CLS_TD + '">' + (s ? selNilai(s) : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td>';
             });
             h += '<td class="' + CLS_TD + ' font-mono font-extrabold">' + (adaSubtes ? total : '<span class="text-nugol/40 dark:text-nugol-bone/40">—</span>') + '</td></tr>';
         });
@@ -1031,7 +1039,7 @@
 
     function unduhCsv() {
         if (!dataTerakhir.length) return;
-        var kepala = ['No. peserta', 'Email', 'Status', 'Mulai', 'Selesai', 'PU benar', 'PU total', 'PK benar', 'PK total', 'PM benar', 'PM total', 'Total benar'];
+        var kepala = ['No. peserta', 'Email', 'Status', 'Mulai', 'Selesai', 'PU nilai', 'PU keterangan', 'PU benar', 'PU total', 'PK nilai', 'PK keterangan', 'PK benar', 'PK total', 'PM nilai', 'PM keterangan', 'PM benar', 'PM total', 'Total benar'];
         var baris = [kepala.join(',')];
         dataTerakhir.forEach(function (r) {
             var kolom = [r.nomor_peserta, r.email, r.status, r.mulai_at || '', r.selesai_at || ''];
@@ -1039,7 +1047,7 @@
             SUBTES.forEach(function (k) {
                 var s = r.subtes && r.subtes[k];
                 if (s) total += s.benar;
-                kolom.push(s ? s.benar : '', s ? s.total : '');
+                kolom.push(s ? angkaNilai(s) : '', s ? s.indikator || '' : '', s ? s.benar : '', s ? s.total : '');
             });
             kolom.push(r.subtes ? total : '');
             baris.push(kolom.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
