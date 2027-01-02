@@ -756,6 +756,8 @@
         }).join('');
         if (pilihId && daftarTO.some(function (t) { return t.id === pilihId; })) pilih.value = pilihId;
         tampilkanInfoTO(pilihanTO());
+        // Tab Soal selalu mengikuti TO yang dipilih, termasuk TO yang baru dibuat.
+        if (so.to && pilihanTO() && so.to !== pilihanTO().id) muatSoal();
         return daftarTO;
     }
 
@@ -1163,7 +1165,11 @@
     async function muatSoal() {
         var t = pilihanTO();
         if (!t) return;
-        if (so.to !== t.id) { so.to = t.id; so.pilih = { PU: 1, PK: 1, PM: 1 }; so.usulan = false; so.berkas = null; so.galatBerkas = ''; so.unggah = false; subtesAktif = 'PU'; }
+        if (so.to !== t.id) { so.to = t.id; so.pilih = { PU: 1, PK: 1, PM: 1 }; so.usulan = false; so.berkas = null; so.galatBerkas = ''; so.unggah = false; subtesAktif = 'PU';
+            // Soal TO sebelumnya langsung disingkirkan, supaya tidak terbaca atau terubah sebagai soal TO ini.
+            soalTerakhir = []; so.periksa = null; el('judul-soal').textContent = 'Soal ' + t.id; el('btn-unggah').classList.add('hidden'); el('so-unggah').classList.add('hidden');
+            ['so-unggah', 'tab-subtes', 'isi-soal', 'so-bawah'].forEach(function (x) { el(x).innerHTML = ''; });
+        }
         el('sub-soal').textContent = 'Memuat soal…';
         try {
             var j = await panggil({ aksi: 'admin_soal_list', tryout_id: t.id });
@@ -1232,6 +1238,8 @@
     }
     async function masukkanSoal() {
         var b = so.berkas, to = so.to; if (!b || b.galat.length || so.sibuk) return;
+        // Pengaman terakhir: jangan pernah menulis ke TO yang berbeda dengan yang terlihat dipilih.
+        if (!pilihanTO() || pilihanTO().id !== to) { muatSoal(); pesanUmum('Pilihan TO berubah. Unggah lagi berkasnya.', true); return; }
         so.sibuk = true; gambarUnggah();
         try {
             var j = await panggil({ aksi: 'admin_soal_unggah', tryout_id: to, soal: b.soal });
