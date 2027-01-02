@@ -429,7 +429,7 @@
                 <input id="baru-id" type="text" placeholder="TO-2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
             </label>
             <label class="block text-sm font-semibold sm:col-span-2">Nama
-                <input id="baru-nama" type="text" maxlength="60" placeholder="Simulasi TO - 2 UTBK 2027" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                <input id="baru-nama" type="text" maxlength="60" placeholder="Simulasi Tryout - 2 UTBK 2027" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
             </label>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1356,7 +1356,7 @@
     el('btn-unggah').onclick = function () { so.unggah = !so.unggah; so.berkas = null; so.galatBerkas = ''; gambarUnggah(); };
 
     // Judul jadi patokan di semua halaman siswa, jadi nomornya harus sama dengan nomor TO-nya.
-    function judulBawaan(id) { var n = (/^TO-(\d+)$/i.exec(String(id || '').trim()) || [])[1]; return n ? 'Simulasi TO - ' + n + ' UTBK 2027' : ''; }
+    function judulBawaan(id) { var n = (/^TO-(\d+)$/i.exec(String(id || '').trim()) || [])[1]; return n ? 'Simulasi Tryout - ' + n + ' UTBK 2027' : ''; }
     function galatJudul(id, nama) {
         var n = (/^TO-(\d+)$/i.exec(String(id || '').trim()) || [])[1];
         if (!n || !String(nama || '').trim()) return '';
