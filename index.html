@@ -429,7 +429,7 @@
                 <input id="baru-id" type="text" placeholder="TO-2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
             </label>
             <label class="block text-sm font-semibold sm:col-span-2">Nama
-                <input id="baru-nama" type="text" placeholder="Tryout 2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+                <input id="baru-nama" type="text" maxlength="60" placeholder="Simulasi TO - 2 UTBK 2027" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
             </label>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -733,6 +733,8 @@
         ev.preventDefault();
         var t = pilihanTO();
         if (!t || t.status === 'dibuka') return;
+        var gj = galatJudul(t.id, el('ubah-nama').value);
+        if (gj) { pesanUmum(gj, true); return; }
         var subtes = Array.from(el('ubah-subtes').querySelectorAll('input')).map(function (i) {
             return { kode: i.getAttribute('data-kode'), durasi_detik: Math.round(Number(i.value) * 60) };
         });
@@ -1353,11 +1355,25 @@
     });
     el('btn-unggah').onclick = function () { so.unggah = !so.unggah; so.berkas = null; so.galatBerkas = ''; gambarUnggah(); };
 
+    // Judul jadi patokan di semua halaman siswa, jadi nomornya harus sama dengan nomor TO-nya.
+    function judulBawaan(id) { var n = (/^TO-(\d+)$/i.exec(String(id || '').trim()) || [])[1]; return n ? 'Simulasi TO - ' + n + ' UTBK 2027' : ''; }
+    function galatJudul(id, nama) {
+        var n = (/^TO-(\d+)$/i.exec(String(id || '').trim()) || [])[1];
+        if (!n || !String(nama || '').trim()) return '';
+        var angka = (String(nama).match(/\d+/g) || []).filter(function (x) { return x.length < 4; }).map(Number);
+        return angka.indexOf(Number(n)) >= 0 ? '' : (angka.length ? 'Judulnya menyebut nomor ' + angka[0] + ', padahal ini ' : 'Judulnya belum menyebut nomor. Ini ') + id.trim() + '. Contoh: ' + judulBawaan(id);
+    }
+    el('baru-id').addEventListener('input', function () {
+        var n = el('baru-nama'); if (!n.value || n.value === n.dataset.bawaan) { n.value = n.dataset.bawaan = judulBawaan(this.value); }
+    });
+
     // ---------- Buat TO baru ----------
     el('btn-buat').onclick = async function () {
         var subtes = SUBTES.map(function (kode) {
             return { kode: kode, durasi_detik: Number(el('baru-' + kode.toLowerCase()).value) };
         });
+        var gj = galatJudul(el('baru-id').value, el('baru-nama').value);
+        if (gj) { pesanUmum(gj, true); return; }
         try {
             await panggil({
                 aksi: 'admin_tryout_buat',
