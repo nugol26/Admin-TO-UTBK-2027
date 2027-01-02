@@ -1191,7 +1191,9 @@
         if (t.status === 'dibuka') { e.innerHTML = '<p class="so-arti">' + esc(t.id) + ' sedang dibuka. Nonaktifkan dulu di tab Status sebelum mengganti soalnya.</p>'; return; }
         h = '<div id="so-jatuh" class="so-jatuh"><p class="so-besar"><span class="so-panjang">Tarik berkas JSON ke sini</span><span class="so-pendek">Pilih berkas JSON</span></p><p>Satu berkas berisi semua subtes, atau tiga berkas terpisah.</p><label class="ps-btn so-pilih" for="so-berkas">Pilih berkas</label><input id="so-berkas" type="file" multiple accept=".json,.txt,application/json,text/plain">' +
             '<details><summary>Atau tempel teks JSON</summary><textarea id="so-tempel" rows="5" aria-label="Teks JSON" spellcheck="false"></textarea><button type="button" class="ps-btn" data-so="tempel">Baca teks</button></details></div>';
-        if (so.galatBerkas) h += '<div class="so-hasil"><p class="so-galat" role="alert">' + esc(so.galatBerkas) + '</p></div>';
+        if (so.galatBerkas) h += '<div class="so-hasil"><p class="so-galat" role="alert">' + esc(so.galatBerkas) + '</p>' +
+            // Nomor TO di berkas berbeda dengan yang dipilih: admin boleh tetap memakainya, tanpa mengubah berkasnya.
+            (so.tunda && so.tunda.pesan === so.galatBerkas ? '<button type="button" class="ps-btn utama penuh" data-so="tetap">Tetap pakai untuk ' + esc(t.id) + '</button>' : '') + '</div>';
         else if (b) {
             var kode = SUBTES.filter(function (k) { return b.bagian[k]; }), ganti = kode.filter(function (k) { return soalSub(k).length; });
             h += '<div class="so-hasil"><p class="so-besar">' + (b.galat.length ? b.galat.length + ' hal perlu dibetulkan dulu' : esc(b.nama) + ' terbaca lengkap') + '</p>';
@@ -1212,11 +1214,13 @@
     function barisGalat(g) { return (g.subtes ? g.subtes + (g.nomor ? ' nomor ' + g.nomor : '') + ': ' : '') + g.pesan; }
     function terimaBerkas(daftar) {
         var t = pilihanTO() || {}, b = window.bacaBerkasSoal(daftar, { cekRumus: cekRumus });
-        so.galatBerkas = ''; so.berkas = null; so.unggah = true;
+        so.galatBerkas = ''; so.berkas = null; so.tunda = null; so.unggah = true;
+        b.nama = daftar.length === 1 ? daftar[0].nama : daftar.length + ' berkas';
         if (b.to && b.to.toUpperCase() !== String(t.id).toUpperCase() && b.soal.length) {
             var ada = daftarTO.some(function (x) { return x.id.toUpperCase() === b.to.toUpperCase(); });
-            so.galatBerkas = 'Berkas ini untuk ' + b.to + ', padahal yang sedang dipilih ' + t.id + '. ' + (ada ? 'Pilih ' + b.to + ' di atas, lalu unggah lagi.' : 'Buat ' + b.to + ' dulu lewat "Buat TO baru" di bawah, lalu unggah lagi.');
-        } else { b.nama = daftar.length === 1 ? daftar[0].nama : daftar.length + ' berkas'; so.berkas = b; }
+            so.galatBerkas = 'Di berkas ini tertulis ' + b.to + ', padahal yang sedang dipilih ' + t.id + '. Kalau memang untuk ' + b.to + ', ' + (ada ? 'pilih ' + b.to + ' di atas' : 'buat ' + b.to + ' dulu lewat "Buat TO baru" di bawah') + ', lalu unggah lagi.';
+            so.tunda = { b: b, pesan: so.galatBerkas };
+        } else so.berkas = b;
         gambarUnggah();
     }
     async function bacaPilihan(files) {
@@ -1341,6 +1345,7 @@
         else if (d.so === 'ubah') { bukaUbahSoal(soalIni().id); el('so-kartu').scrollIntoView({ block: 'nearest' }); }
         else if (d.so === 'selesai') selesaikanSubtes();
         else if (d.so === 'masukkan') masukkanSoal();
+        else if (d.so === 'tetap') { if (so.tunda) { so.berkas = so.tunda.b; so.tunda = null; so.galatBerkas = ''; gambarUnggah(); } }
         else if (d.so === 'tempel') { if (el('so-tempel').value.trim()) terimaBerkas([{ nama: 'Teks JSON', teks: el('so-tempel').value }]); }
         else if (d.so === 'salin') navigator.clipboard.writeText('Betulkan hal berikut, lalu kirim ulang JSON lengkapnya:\n' + so.berkas.galat.map(function (g) { return '- ' + barisGalat(g); }).join('\n')).then(function () { pesanUmum('Daftar perbaikan disalin.'); }, function () { pesanUmum('Gagal menyalin. Blok daftarnya, lalu salin sendiri.', true); });
     });
