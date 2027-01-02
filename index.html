@@ -603,13 +603,16 @@
     }
 
     // ---------- Panggil Edge Function ----------
+    // Database ada di Seoul. Fungsi dijalankan di sana juga, karena dari Singapura tiap pertanyaan ke database bolak-balik antarnegara (3,2 detik jadi 1,1 detik).
+    // Kalau wilayah itu terganggu, permintaan berikutnya memakai wilayah bawaan.
+    var wilayah = '?forceFunctionRegion=ap-northeast-2';
     async function panggil(body) {
         var s = await sb.auth.getSession();
         var session = s.data && s.data.session;
         if (!session) throw { error: 'belum_login', status: 401 };
         var res;
         try {
-            res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout', {
+            res = await fetch(SUPABASE_URL + '/functions/v1/submit-tryout' + wilayah, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -619,8 +622,10 @@
                 body: JSON.stringify(body)
             });
         } catch (err) {
+            wilayah = '';
             throw { error: 'jaringan_gagal', status: 0, detail: String(err && err.message || err) };
         }
+        if (res.status >= 502 && res.status <= 504) wilayah = '';
         var j = await res.json().catch(function () { return {}; });
         if (!res.ok) throw { error: j.error, status: res.status };
         return j;
