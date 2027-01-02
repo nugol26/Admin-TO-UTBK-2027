@@ -124,6 +124,8 @@
         .ps .ps-saring button[aria-pressed="true"] { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); }
         .ps-saring b { display: block; font-size: 20px; line-height: 1.15; font-weight: 700; }
         .ps-saring span { display: block; font-size: 12px; font-weight: 500; white-space: nowrap; }
+        /* Bukan type="password": Chrome mengisi kolom seperti itu dengan kata sandi yang tersimpan, lalu terkirim sebagai key. */
+        .rahasia { -webkit-text-security: disc; }
         .ps-cari { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-isian); color: inherit; font-size: 16px; }
         .ps-daftar { margin-top: 12px; border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-kartu); overflow: hidden; }
         .ps-judul-daftar { display: none; }
@@ -457,7 +459,7 @@
         <div>
             <div class="ps-kepala"><h1>Peserta</h1><button type="button" class="ps-btn utama" data-ps="tambah">Tambah peserta</button></div>
             <div id="ps-saring" class="ps-saring" role="group" aria-label="Saring peserta"></div>
-            <input id="ps-cari" class="ps-cari" type="search" autocomplete="off" aria-label="Cari peserta" placeholder="Cari nama, email, atau nomor">
+            <input id="ps-cari" class="ps-cari" type="search" name="cari-peserta" autocomplete="off" readonly aria-label="Cari peserta" placeholder="Cari nama, email, atau nomor">
             <div id="ps-daftar" class="ps-daftar"></div>
             <p class="ps-arti">Hijau tuntas, cokelat bisa dikerjakan, merah tertahan, kosong belum terbuka.</p>
         </div>
@@ -884,6 +886,9 @@
         return esc(teks);
     }
     function cekRumus(r) { if (!window.katex) return ''; try { window.katex.renderToString(r, { throwOnError: true }); return ''; } catch (e) { return String(e.message || e); } }
+    var KEY_GEMINI = /^(AIza[\w-]{30,}|AQ\.[\w.-]{20,})$/;
+    // Kolom readonly tidak diisi otomatis oleh Chrome. Dibuka begitu kolomnya dipakai.
+    document.addEventListener('focusin', function (ev) { if (ev.target.id === 'so-key' || ev.target.id === 'ps-cari') ev.target.readOnly = false; });
     function kunciAi(baru) { try { if (baru !== undefined) { if (baru) sessionStorage.setItem('nugol_admin_ai_key', baru); else sessionStorage.removeItem('nugol_admin_ai_key'); } return sessionStorage.getItem('nugol_admin_ai_key') || ''; } catch (e) { if (baru !== undefined) so.key = baru; return so.key || ''; } }
     function soalSub(k) { return soalTerakhir.filter(function (s) { return s.subtes === k; }); }
     function soalIni() { return soalSub(subtesAktif).filter(function (s) { return s.nomor === so.pilih[subtesAktif]; })[0] || soalSub(subtesAktif)[0]; }
@@ -973,7 +978,7 @@
         if (!so.periksa) return '<h3>Pemeriksaan AI belum aktif</h3><p>Server masih versi lama. Deploy dulu berkas index.ts yang terbaru, lalu muat ulang halaman ini.</p>';
         if (so.jalan && so.jalan.to === so.to && so.jalan.sub === k) return '<h3><span class="spinner"></span>AI sedang memeriksa</h3><p role="status">' + esc(so.jalan.teks) + '</p><p>Bisa beberapa menit. Kamu boleh membaca soal lain, tapi jangan tutup halaman ini.</p>';
         var galat = so.gagal[so.to + k] ? '<p class="so-galat" role="alert">' + esc(so.gagal[so.to + k]) + '</p>' : '';
-        var kotakKey = '<label>Key Gemini<input id="so-key" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel key di sini" value="' + escAttr(kunciAi()) + '"></label><p class="so-kecil">Key hanya disimpan di tab ini. Ambil di aistudio.google.com/apikey.</p>';
+        var kotakKey = '<label>Key Gemini<input id="so-key" class="rahasia" type="text" name="key-gemini" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" readonly placeholder="Tempel key di sini" value="' + escAttr(kunciAi()) + '"></label><p class="so-kecil">Key hanya disimpan di tab ini. Ambil di aistudio.google.com/apikey.</p>';
         var lain = so.jalan ? ' disabled' : '';
         if (!sudah && !(c && c.selesai_at)) return '<h3>Periksa ' + NAMA_SUBTES[k] + '</h3><p>AI mengerjakan setiap soal tanpa melihat kunci, lalu mencocokkannya. Kamu yang memutuskan.</p>' + galat + kotakKey +
             '<button type="button" class="so-emas" data-so="periksa"' + lain + '>' + (galat ? 'Coba lagi' : 'Periksa ' + k) + '</button>' + (c ? '<button type="button" class="so-garis" data-so="selesai">Selesai tanpa AI, sudah saya baca sendiri</button>' : '');
@@ -1253,7 +1258,7 @@
 
     // ---------- Periksa dengan AI, lalu terima atau tolak ----------
     var GALAT_AI = {
-        key_salah: 'Key Gemini tidak diterima. Periksa lagi, lalu tempel ulang.', kuota: 'Jatah Gemini gratis hari ini habis. Coba lagi besok, atau pakai key lain. Bagian yang sudah selesai tidak diulang.',
+        key_salah: 'Google menolak key ini. Key lama kadang sudah tidak berlaku. Buat key baru di aistudio.google.com/apikey, lalu tempel di sini.', kuota: 'Jatah Gemini gratis hari ini habis. Coba lagi besok, atau pakai key lain. Bagian yang sudah selesai tidak diulang.',
         sibuk: 'Gemini sedang sibuk. Coba lagi sebentar. Bagian yang sudah selesai tidak diulang.', lama: 'Gemini terlalu lama menjawab. Coba lagi. Bagian yang sudah selesai tidak diulang.',
         jaringan: 'Internet terputus. Coba lagi. Bagian yang sudah selesai tidak diulang.', jawaban_rusak: 'Jawaban AI tidak lengkap. Coba lagi. Bagian yang sudah selesai tidak diulang.', model: 'Model Gemini yang dipakai sudah tidak ada. Beri tahu Claude supaya diganti.'
     };
@@ -1268,6 +1273,9 @@
     async function jalankanPeriksa(satu) {
         var k = subtesAktif, to = so.to, kotak = el('so-key'), key = kotak ? kotak.value.trim() : kunciAi(), tanda = to + k;
         if (so.jalan) return;
+        key = key.replace(/^["']+|["']+$/g, '');
+        // Yang bukan key Gemini tidak pernah dikirim ke mana pun.
+        if (key && !KEY_GEMINI.test(key)) { kunciAi(''); so.gagal[tanda] = 'Yang ditempel bukan key Gemini, jadi tidak dikirim. Key Gemini diawali AIza atau AQ. Ambil di aistudio.google.com/apikey.'; gambarPanel(); return; }
         if (!key) { so.gagal[tanda] = 'Tempel dulu key Gemini.'; gambarPanel(); if (el('so-key')) el('so-key').focus(); return; }
         kunciAi(key); delete so.gagal[tanda];
         var s = soalIni(), daftar = (satu ? [s] : soalSub(k)).map(function (x) { return JSON.parse(JSON.stringify(x)); }), dulu = pendapatSub(k);
@@ -1361,7 +1369,7 @@
     });
     el('tab-soal').addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('so-bahas') && ev.target.closest('#so-kartu')) so.bahas = ev.target.open; }, true);
     el('tab-soal').addEventListener('change', function (ev) { if (ev.target.id === 'so-berkas') bacaPilihan(ev.target.files); });
-    el('tab-soal').addEventListener('input', function (ev) { if (ev.target.id === 'so-key') kunciAi(ev.target.value.trim()); });
+    el('tab-soal').addEventListener('input', function (ev) { if (ev.target.id === 'so-key') { var v = ev.target.value.trim(); kunciAi(KEY_GEMINI.test(v) ? v : ''); } });
     ['dragover', 'dragleave', 'drop'].forEach(function (n) {
         el('so-unggah').addEventListener(n, function (ev) {
             var z = el('so-jatuh'); if (!z) return; ev.preventDefault(); z.classList.toggle('atas', n === 'dragover');
