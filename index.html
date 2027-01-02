@@ -62,6 +62,47 @@
         .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 9999px; margin-right: 8px; vertical-align: -2px; animation: putar .7s linear infinite; }
         section[id^="bagian-"], #bagian-login { scroll-margin-top: 1.5rem; }
         @media (prefers-reduced-motion: reduce) { .anim-masuk { animation: none; } }
+        /* ==================== Tab Soal: unggah, baca, periksa dengan AI ==================== */
+        .so { --so-panel: #1F3D2B; --so-panel-halus: #D9D3C4; --so-panel-garis: #6F8577; --so-hijau-garis: #5E9070; --so-merah-garis: #C26A5C; --so-kunci: #EDF2EA; }
+        .dark .so { --so-panel: #2A4D38; --so-panel-garis: #7C9686; --so-kunci: #24452F; --so-hijau-garis: #7FB391; --so-merah-garis: #E08B7D; }
+        .ps.so { display: block; }
+        .so > * + * { margin-top: 16px; } .so > .hidden { margin-top: 0; }
+        .so-kepala { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; } .so-kepala > div { flex: 1 1 260px; min-width: 0; }
+        .so-kepala h2 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; } .so-kepala p, .so-arti { font-size: 14.5px; line-height: 1.5; color: var(--ps-halus); }
+        .so-jatuh { border: 2px dashed #C8A27A; border-radius: 14px; padding: 26px 20px; text-align: center; background: var(--ps-latar); font-size: 14.5px; line-height: 1.5; } .so-jatuh.atas { background: var(--ps-sorot); }
+        .so-jatuh input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; } .so-jatuh input[type="file"]:focus-visible + * , .so-jatuh:focus-within { outline: 3px solid #C8A27A; outline-offset: 2px; }
+        .so .so-pilih { display: inline-flex; align-items: center; margin-top: 14px; cursor: pointer; } .so-jatuh details { margin-top: 14px; } .so summary { cursor: pointer; min-height: 32px; }
+        .so textarea#so-tempel { width: 100%; margin: 8px 0; padding: 10px 12px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-isian); font: 13px/1.5 monospace; text-align: left; }
+        .so-besar { font-size: 18px; line-height: 1.35; font-weight: 700; } #so-unggah { max-width: 680px; }
+        .so-hasil { margin-top: 14px; padding: 18px; border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-latar); font-size: 14.5px; line-height: 1.5; } .so-hasil ul { margin: 8px 0 14px; padding-left: 20px; list-style: disc; max-height: 300px; overflow: auto; } .so-hasil .ps-btn { margin-top: 12px; min-height: 50px; font-size: 16px; }
+        .so-ringkas { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--ps-garis); } .so-ringkas b { font-weight: 600; } .so-ringkas:first-of-type { margin-top: 10px; }
+        .so-hasil .so-galat { margin-top: 10px; color: var(--ps-merah); font-weight: 600; }
+        #tab-subtes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #tab-subtes:empty { display: none; }
+        #tab-subtes button { min-height: 56px; padding: 8px 14px; border: 1.5px solid var(--ps-garis2); border-radius: 12px; background: var(--ps-latar); text-align: left; } #tab-subtes b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; } #tab-subtes small { display: block; font-size: 13px; line-height: 1.3; color: var(--ps-halus); }
+        #tab-subtes button[aria-pressed="true"] { border-color: var(--ps-utama); background: var(--ps-utama); color: var(--ps-utama-teks); } #tab-subtes button[aria-pressed="true"] small { color: inherit; opacity: .85; }
+        .so-kisi { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "panel" "kartu" "nomor"; align-items: start; } #so-nomor { grid-area: nomor; } #so-kartu { grid-area: kartu; min-width: 0; scroll-margin-top: 12px; } #so-panel { grid-area: panel; }
+        .so-kotak { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; } .so .so-kotak button { min-height: 44px; border: 1.5px solid var(--ps-garis2); border-radius: 9px; background: var(--ps-isian); font-size: 14.5px; font-weight: 600; }
+        .so .so-kotak .cocok { border-color: var(--so-hijau-garis); } .so .so-kotak .tunggu { border-color: var(--so-merah-garis); } .so .so-kotak button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ps-kartu), 0 0 0 4px var(--ps-teks); } .so-nomor .so-arti, #so-nomor .so-arti { margin-top: 10px; font-size: 13.5px; }
+        .so-kartu { border: 1px solid var(--ps-garis); border-radius: 14px; background: var(--ps-latar); padding: 16px 18px; } .so-kartu > form { border: 0; padding: 0; }
+        .so-atas { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-size: 15px; line-height: 1.35; } .so-atas > span { padding-top: 10px; color: var(--ps-halus); } .so-atas b { color: var(--ps-teks); } .so-atas small { display: block; font-size: 13px; }
+        .so .so-tautan { flex: 0 0 auto; min-height: 44px; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+        .so-versi { display: flex; margin-top: 10px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; overflow: hidden; } .so .so-versi button { flex: 1 1 0; min-height: 42px; font-size: 14px; font-weight: 600; } .so .so-versi button[aria-pressed="true"] { background: var(--ps-utama); color: var(--ps-utama-teks); }
+        .so-bacaan, .so-bahas { margin-top: 12px; font-size: 15px; line-height: 1.6; } .so-bacaan summary, .so-bahas summary { font-weight: 700; } .so-bacaan > div { padding: 12px 14px; border-radius: 10px; background: var(--ps-kartu); border: 1px solid var(--ps-garis); }
+        .so-teks { margin: 12px 0 14px; font-size: 16.5px; line-height: 1.55; } .so-teks, .so-bacaan > div, .so-bahas > div, .so-baris > span, .so-isi { overflow-x: auto; overflow-wrap: anywhere; } .so svg { max-width: 100%; height: auto; }
+        .so-opsi { display: grid; gap: 7px; } .so-baris { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 14px; border: 1.5px solid var(--ps-garis); border-radius: 10px; background: var(--ps-isian); font-size: 15px; line-height: 1.4; } .so-baris > span { flex: 1 1 auto; min-width: 0; } .so-baris em { flex: 0 0 auto; font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--ps-hijau); } .so-baris.kunci { border-color: var(--so-hijau-garis); background: var(--so-kunci); }
+        .so-tingkat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; } .so .so-tingkat button { min-height: 40px; padding: 0 12px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; font-size: 13.5px; font-weight: 600; } .so .so-tingkat button[aria-pressed="true"] { border-color: var(--ps-teks); background: var(--ps-sorot); }
+        .so-pindah { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ps-garis); }
+        .so-panel { padding: 18px; border-radius: 14px; background: var(--so-panel); color: #F4ECE1; font-size: 15px; line-height: 1.5; } .so-panel:empty { display: none; } .so-panel h3 { font-size: 19px; line-height: 1.3; font-weight: 700; margin: 0; } .so-panel h3 + p, .so-isi { margin-top: 8px; color: #E4DED0; } .so-panel p + p { margin-top: 8px; }
+        .so-kecil { font-size: 13.5px; line-height: 1.45; color: var(--so-panel-halus); } .so-usul { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--so-panel-garis); overflow-wrap: anywhere; } .so-usul p { margin-top: 6px; } .so-panel .so-galat { margin-top: 12px; padding: 10px 12px; border: 1.5px solid #E3A79C; border-radius: 10px; color: #F8DAD3; font-weight: 600; }
+        .so-panel label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; } .so-panel input { display: block; width: 100%; min-height: 46px; margin: 5px 0 6px; padding: 0 12px; border: 1.5px solid var(--so-panel-garis); border-radius: 10px; background: #FFFFFF; color: #1F3D2B; font-size: 16px; }
+        .so .so-emas, .so .so-garis { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 12px; border-radius: 10px; font-size: 15px; font-weight: 700; } .so .so-emas { margin-top: 16px; background: #C8A27A; color: #1F3D2B; font-size: 16px; } .so .so-garis { border: 1.5px solid var(--so-panel-garis); color: #F4ECE1; } .so .so-emas:disabled, .so .so-garis:disabled { opacity: .5; cursor: default; }
+        .so-ulang { margin-top: 14px; font-size: 14.5px; } .so-ulang summary { font-weight: 600; }
+        #so-bawah { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } #so-bawah:empty { display: none; } #so-bawah p { flex: 1 1 220px; font-size: 14.5px; line-height: 1.45; color: var(--ps-halus); } #so-bawah .utama { min-height: 50px; padding: 0 20px; font-size: 16px; }
+        .so-cadang { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 16px; border-top: 1px solid var(--ps-garis); } .so-cadang p { flex: 1 1 240px; font-size: 14px; line-height: 1.5; color: var(--ps-halus); }
+        .so-panjang { display: none; }
+        @media (max-width: 699px) { #so-bawah { position: sticky; bottom: 0; z-index: 5; margin-left: -20px; margin-right: -20px; padding: 12px 20px 14px; background: var(--ps-kartu); border-top: 1px solid var(--ps-garis); } #so-bawah .ps-btn { flex: 1 1 auto; } .so-pindah .ps-btn { flex: 1 1 0; } }
+        @media (min-width: 700px) { .so-panjang { display: inline; } .so-pendek { display: none; } .so-kotak { grid-template-columns: repeat(10, minmax(0, 1fr)); } .so-kisi { grid-template-columns: minmax(0, 1fr) 280px; grid-template-areas: "nomor nomor" "kartu panel"; } .so-panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
+        @media (min-width: 1280px) { .so-kotak { grid-template-columns: repeat(4, minmax(0, 1fr)); } .so-kisi { grid-template-columns: 184px minmax(0, 1fr) 300px; grid-template-areas: "nomor kartu panel"; gap: 18px; } }
         /* ==================== Menu Peserta: satu daftar, rincian di samping (laptop) atau satu layar sendiri (ponsel) ==================== */
         .ps, .hs { --ps-teks: #1F3D2B; --ps-halus: #5B6356; --ps-kartu: #FAF6F0; --ps-latar: #F4ECE1; --ps-garis: #E2D5C3; --ps-garis2: #D3C4AD; --ps-isian: #FFFFFF; --ps-utama: #1F3D2B; --ps-utama-teks: #F4ECE1; --ps-sorot: #EFE4D2; --ps-merah: #A94438; --ps-merah-bg: #F8ECE8; --ps-hijau: #2F5A3D; --ps-cukup: #7A5426; color: var(--ps-teks); }
         .dark .ps, .dark .hs { --ps-teks: #F4ECE1; --ps-halus: #BFC7B9; --ps-kartu: #1F3D2B; --ps-latar: #16291E; --ps-garis: #2F523C; --ps-garis2: #4A6352; --ps-isian: #16291E; --ps-utama: #C8A27A; --ps-utama-teks: #16291E; --ps-sorot: #2A4D38; --ps-merah: #F0A79B; --ps-merah-bg: #3B2A25; --ps-hijau: #A9D3B5; --ps-cukup: #E3C199; }
@@ -364,21 +405,16 @@
                 <button id="btn-simpan-ubah" type="submit" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">Simpan nama dan durasi</button>
             </form>
         </div>
-        <div id="tab-soal" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Soal TO</div>
-                <p id="sub-soal" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1"></p>
-            </div>
-            <div id="tab-subtes" class="flex flex-wrap gap-2"></div>
+        <div id="tab-soal" class="hidden ps so">
+            <div class="so-kepala"><div><h2 id="judul-soal">Soal</h2><p id="sub-soal"></p></div><button id="btn-unggah" type="button" class="ps-btn hidden">Unggah soal</button></div>
+            <div id="so-unggah" class="hidden"></div>
+            <div id="nilai-ulang" class="hs hidden" role="status"></div>
+            <div id="tab-subtes" role="group" aria-label="Pilih subtes"></div>
+            <div id="isi-soal"></div>
+            <div id="so-bawah"></div>
+            <div class="so-cadang"><p>Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputermu saja.<span id="hasil-backup" class="hidden mt-2 font-bold text-nugol dark:text-nugol-bone" role="status"></span></p>
+                <button id="btn-backup-soal" type="button" class="ps-btn">Unduh backup soal</button></div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-nugol-border dark:border-nugol-darkborder p-4">
-            <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 flex-1 min-w-[220px]">Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputer Anda saja.<span id="hasil-backup" class="hidden mt-2 font-bold text-nugol dark:text-nugol-bone" role="status"></span></p>
-            <button id="btn-backup-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Unduh backup soal</button>
-        </div>
-        <div id="nilai-ulang" class="hs hidden" role="status"></div>
-        <div id="isi-soal" class="space-y-4"></div>
-    </div>
     </section>
     <!-- Buat TO baru (dilipat, klik untuk membuka) -->
     <section id="bagian-buat" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm">
@@ -472,6 +508,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./katex/katex.min.js"></script>
 <script src="./math-render.js"></script>
+<script src="./periksa-soal.js?v=1"></script>
 <script>
 (function () {
     var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
@@ -535,6 +572,15 @@
         'sudah_dibuka': 'Kunci TO ini sudah dibuka untuk peserta tersebut.',
         'peserta_tidak_ditemukan': 'Email itu tidak ada di daftar peserta.',
         'gagal_buka_kunci': 'Gagal membuka kunci. Coba lagi.',
+        periksa_belum_selesai: 'TO belum bisa dibuka. Masih ada subtes yang belum selesai diperiksa. Buka tab Soal, lalu tekan Selesai di setiap subtes.',
+        pendapat_belum_diputuskan: 'Masih ada pendapat AI yang belum kamu terima atau tolak.',
+        pendapat_tidak_valid: 'Hasil pemeriksaan tidak bisa disimpan. Muat ulang halaman, lalu coba lagi.',
+        gagal_simpan_periksa: 'Hasil pemeriksaan gagal disimpan. Coba lagi.',
+        gagal_baca_periksa: 'Status pemeriksaan gagal dibaca. Coba lagi.',
+        soal_tidak_valid: 'Ada soal yang bentuknya tidak diterima server. Tidak ada soal yang masuk.',
+        jumlah_soal_kurang: 'Jumlah soal tidak lengkap. Tidak ada soal yang masuk.',
+        aksi_tidak_dikenal: 'Server belum mengenal tombol ini. Deploy dulu berkas index.ts yang terbaru.',
+        jaringan_gagal: 'Internet terputus. Coba lagi.',
         bukan_admin: 'Akun ini bukan admin aktif.',
         password_lama_salah: 'Password lama tidak sesuai.',
         password_lama_wajib: 'Isi password lama untuk mengubah email atau password.',
@@ -819,35 +865,46 @@
         muatHasil();
     };
 
-    // ---------- Soal TO (baca saja) ----------
+    // ---------- Soal TO: unggah, baca, periksa dengan AI ----------
     var subtesAktif = 'PU';
     var soalTerakhir = [];
+    var NAMA_SUBTES = { PU: 'Penalaran Umum', PK: 'Pengetahuan Kuantitatif', PM: 'Penalaran Matematika' };
+    var JUMLAH_SOAL = { PU: 10, PK: 20, PM: 20 };
     var LABEL_TIPE = { pg: 'Pilihan ganda', pgk: 'PG kompleks', kuant: 'Kuantitatif', bs: 'Benar/Salah', isian: 'Isian' };
     var HURUF = ['A', 'B', 'C', 'D', 'E'];
+    // so = keadaan tab Soal. periksa null berarti server belum versi yang mengenal pemeriksaan.
+    var so = { to: '', periksa: null, pilih: { PU: 1, PK: 1, PM: 1 }, usulan: false, unggah: false, berkas: null, galatBerkas: '', jalan: null, gagal: {}, simpan: {}, sibuk: false };
 
     function renderMath(teks) {
         if (window.formatMathHtml) return window.formatMathHtml(teks || '', true);
         return esc(teks);
     }
+    function cekRumus(r) { if (!window.katex) return ''; try { window.katex.renderToString(r, { throwOnError: true }); return ''; } catch (e) { return String(e.message || e); } }
+    function kunciAi(baru) { try { if (baru !== undefined) { if (baru) sessionStorage.setItem('nugol_admin_ai_key', baru); else sessionStorage.removeItem('nugol_admin_ai_key'); } return sessionStorage.getItem('nugol_admin_ai_key') || ''; } catch (e) { if (baru !== undefined) so.key = baru; return so.key || ''; } }
+    function soalSub(k) { return soalTerakhir.filter(function (s) { return s.subtes === k; }); }
+    function soalIni() { return soalSub(subtesAktif).filter(function (s) { return s.nomor === so.pilih[subtesAktif]; })[0] || soalSub(subtesAktif)[0]; }
+    function catatanSub(k) { return (so.periksa || {})[k] || null; }
+    function pendapatSub(k) { var c = catatanSub(k); return (c && c.pendapat) || {}; }
+    function menunggu(k) { var p = pendapatSub(k); return Object.keys(p).filter(function (id) { return !p[id].putus; }).sort(function (a, b) { return Number(a.split('-')[1]) - Number(b.split('-')[1]); }); }
 
     // Tingkat kesulitan: satu ketukan langsung tersimpan. Bobotnya ditentukan server.
     var TINGKAT = [['mudah', 'Mudah', 2], ['sedang', 'Sedang', 3], ['sulit', 'Sulit', 5]];
     function pilihTingkat(s) {
-        return '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="Tingkat kesulitan ' + esc(s.id) + '">' +
+        return '<div class="so-tingkat" role="group" aria-label="Tingkat kesulitan ' + esc(s.id) + '">' +
             TINGKAT.map(function (x) {
                 var aktif = s.tingkat === x[0];
-                return '<button type="button" data-tingkat="' + x[0] + '" data-tingkat-soal="' + esc(s.id) + '" aria-pressed="' + aktif + '" class="min-h-[40px] px-3.5 rounded-xl text-xs font-bold cursor-pointer border ' +
-                    (aktif ? 'bg-nugol text-nugol-bone border-nugol dark:bg-nugol-sand dark:text-nugol-darkbg dark:border-nugol-sand'
-                           : 'bg-nugol-bone dark:bg-nugol-darkbg border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone') +
-                    '">' + x[1] + (aktif ? ' · bobot ' + x[2] : '') + '</button>';
+                return '<button type="button" data-tingkat="' + x[0] + '" data-tingkat-soal="' + esc(s.id) + '" aria-pressed="' + aktif + '">' + x[1] + (aktif ? ', bobot ' + x[2] : '') + '</button>';
             }).join('') + '</div>';
     }
     function teksSubSoal() {
-        var n = { mudah: 0, sedang: 0, sulit: 0 };
-        soalTerakhir.forEach(function (s) { if (n[s.tingkat] !== undefined) n[s.tingkat] += 1; });
-        var ada = n.mudah + n.sedang + n.sulit > 0;
-        return soalTerakhir.length + ' soal' + (ada ? ' · ' + n.mudah + ' mudah, ' + n.sedang + ' sedang, ' + n.sulit + ' sulit' : '') +
-            ' · bisa diubah saat TO tidak dibuka dan tidak ada percobaan berjalan';
+        var t = pilihanTO() || {}, n = soalTerakhir.length;
+        if (!n) return 'Belum ada soal. Unggah berkas JSON dari project Bank Soal.';
+        var wajib = SUBTES.filter(function (k) { var c = catatanSub(k); return c && !c.selesai_at; }), h = { mudah: 0, sedang: 0, sulit: 0 };
+        soalTerakhir.forEach(function (s) { if (h[s.tingkat] !== undefined) h[s.tingkat] += 1; });
+        var keadaan = t.status === 'dibuka' ? 'Sedang dibuka untuk siswa. Soal tidak bisa diubah.'
+            : wajib.length ? 'Siswa belum bisa melihat. Selesaikan dulu pemeriksaan ' + wajib.join(', ') + '.'
+            : t.status === 'ditutup' ? 'TO ini sedang ditutup.' : 'Siap dibuka lewat tab Status.';
+        return keadaan + ' ' + n + ' soal: ' + h.mudah + ' mudah, ' + h.sedang + ' sedang, ' + h.sulit + ' sulit.';
     }
     async function ubahTingkat(b) {
         var s = soalTerakhir.filter(function (x) { return x.id === b.dataset.tingkatSoal; })[0];
@@ -867,52 +924,97 @@
         grup.replaceWith(baru.firstChild);
     }
 
-    function kartuSoal(s) {
-        var k = s.konten || {};
-        var opsi = k.options || [];
-        var h = '<article data-kartu-soal="' + esc(s.id) + '" class="rounded-2xl border border-nugol-border dark:border-nugol-darkborder p-4 space-y-3">';
-        h += '<div class="flex flex-wrap items-center gap-2 text-xs font-bold">' +
-            '<span class="font-mono">' + esc(s.subtes) + '-' + esc(s.nomor) + '</span>' +
-            '<span>· ' + esc(LABEL_TIPE[s.tipe] || s.tipe) + '</span>' +
-            (k.topic ? '<span>· ' + esc(k.topic) + '</span>' : '') + '</div>';
-        if (s.tingkat) h += pilihTingkat(s);
-        if (k.passage) {
-            h += '<div class="text-sm bg-nugol-bone/60 dark:bg-nugol-darkbg/60 rounded-xl p-3">' +
-                '<div class="font-bold text-xs mb-1">' + esc(k.passageTitle || 'Bacaan') + '</div>' +
-                renderMath(k.passage) + '</div>';
-        }
-        h += '<div class="text-sm leading-relaxed">' + renderMath(k.text) + '</div>';
-
+    // Satu soal seperti yang dilihat siswa, ditambah kunci dan pembahasannya.
+    function kartuSoal(asli) {
+        var p = pendapatSub(asli.subtes)[asli.id], ada = p && !p.putus && p.baru, lihat = ada && so.usulan;
+        var s = lihat ? Object.assign({}, asli, p.baru, { konten: Object.assign({}, asli.konten, p.baru.konten) }) : asli;
+        var k = s.konten || {}, opsi = k.options || [];
+        var h = '<article class="so-kartu" data-kartu-soal="' + esc(s.id) + '"><div class="so-atas"><span><b>' + esc(s.id) + '</b> ' + esc(k.topic || '') + '<small>' + esc(LABEL_TIPE[s.tipe] || s.tipe) + '</small></span>' +
+            '<button type="button" class="so-tautan" data-ubah-soal="' + esc(s.id) + '">Ubah sendiri</button></div>';
+        if (ada) h += '<div class="so-versi" role="group" aria-label="Versi soal"><button type="button" data-versi="asli" aria-pressed="' + !lihat + '">Soal sekarang</button><button type="button" data-versi="usulan" aria-pressed="' + !!lihat + '">Usulan AI</button></div>';
+        if (k.passage) h += '<details class="so-bacaan" open><summary>' + esc(k.passageTitle || 'Bacaan') + '</summary><div>' + renderMath(k.passage) + '</div></details>';
+        h += '<div class="so-teks">' + renderMath(k.text) + '</div>';
         if (s.tipe === 'bs') {
-            h += '<ol class="text-sm space-y-1 list-none">';
-            (k.statements || []).forEach(function (st, i) {
-                var benar = (s.jawaban || [])[i];
-                h += '<li>' + (i + 1) + '. ' + renderMath(st.text) +
-                    ' <span class="font-extrabold">[' + (benar ? 'B' : 'S') + ']</span></li>';
-            });
-            h += '</ol>';
+            h += '<div class="so-opsi">' + (k.statements || []).map(function (st, i) {
+                var b = (s.jawaban || [])[i];
+                return '<div class="so-baris"><b>' + (i + 1) + '</b><span>' + renderMath(st && st.text) + '</span><em>' + (s.jawaban ? (b ? 'Benar' : 'Salah') : 'Belum ada kunci') + '</em></div>';
+            }).join('') + '</div>';
         } else if (opsi.length) {
-            h += '<ol class="text-sm space-y-1 list-none">';
-            opsi.forEach(function (o, i) {
-                var kunci = Number(s.jawaban) === i;
-                h += '<li class="' + (kunci ? 'font-extrabold' : '') + '">' + HURUF[i] + '. ' + renderMath(o) +
-                    (kunci ? ' <span class="text-xs">(kunci)</span>' : '') + '</li>';
-            });
-            h += '</ol>';
-        }
-
-        var kunciTeks = '—';
-        if (s.tipe === 'isian') kunciTeks = s.jawaban == null ? '—' : esc(s.jawaban);
-        else if (s.tipe === 'bs') kunciTeks = 'lihat tanda [B]/[S] di atas';
-        else if (s.jawaban != null && opsi.length) kunciTeks = HURUF[Number(s.jawaban)] || '—';
-        h += '<div class="text-sm"><span class="font-bold">Kunci:</span> ' + kunciTeks + '</div>';
-
-        if (s.pembahasan) {
-            h += '<details class="text-sm"><summary class="cursor-pointer font-bold">Pembahasan</summary>' +
-                '<div class="mt-2">' + renderMath(s.pembahasan) + '</div></details>';
-        }
-        h += '<div class="pt-1"><button type="button" data-ubah-soal="' + esc(s.id) + '" class="min-h-[36px] px-4 py-1.5 rounded-xl text-xs font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Ubah soal</button></div>';
+            h += '<div class="so-opsi">' + opsi.map(function (o, i) {
+                var kunci = s.jawaban != null && Number(s.jawaban) === i;
+                return '<div class="so-baris' + (kunci ? ' kunci' : '') + '"><b>' + HURUF[i] + '</b><span>' + renderMath(o) + '</span>' + (kunci ? '<em>Kunci</em>' : '') + '</div>';
+            }).join('') + '</div>';
+        } else h += '<div class="so-opsi"><div class="so-baris kunci"><span>' + (s.jawaban == null ? 'Belum ada' : esc(s.jawaban)) + '</span><em>Kunci</em></div></div>';
+        if (s.pembahasan) h += '<details class="so-bahas"' + (so.bahas ? ' open' : '') + '><summary>Pembahasan</summary><div>' + renderMath(s.pembahasan) + '</div></details>';
+        if (asli.tingkat && !lihat) h += pilihTingkat(asli);
+        var n = soalSub(asli.subtes).map(function (x) { return x.nomor; }), i = n.indexOf(asli.nomor);
+        h += '<div class="so-pindah"><button type="button" class="ps-btn" data-nomor="' + (n[i - 1] || '') + '"' + (i < 1 ? ' disabled' : '') + '>Sebelumnya</button><button type="button" class="ps-btn" data-nomor="' + (n[i + 1] || '') + '"' + (i >= n.length - 1 ? ' disabled' : '') + '>Berikutnya</button></div>';
         return h + '</article>';
+    }
+    function bagianBerubah(s, b) {
+        var k = s.konten || {}, n = b.konten || {}, J = JSON.stringify, r = [];
+        if (k.text !== n.text) r.push('teks soal');
+        if (J(k.options || []) !== J(n.options || [])) r.push('pilihan');
+        if (J((k.statements || []).map(function (x) { return x.text; })) !== J((n.statements || []).map(function (x) { return x.text; }))) r.push('pernyataan');
+        if (J(s.tipe === 'isian' ? String(s.jawaban) : s.jawaban) !== J(b.jawaban)) r.push('kunci menjadi ' + window.teksJawabanSoal({ tipe: s.tipe, konten: n }, b.jawaban).replace(/\$/g, ''));
+        if ((s.pembahasan || '') !== b.pembahasan) r.push('pembahasan');
+        if (s.tingkat !== b.tingkat) r.push('tingkat menjadi ' + b.tingkat);
+        if (k.topic !== n.topic) r.push('topik');
+        return r.join(', ');
+    }
+    function isiPanel() {
+        var k = subtesAktif, s = soalIni(), c = catatanSub(k), p = s && pendapatSub(k)[s.id], sudah = !!(c && c.diperiksa_at), h = '';
+        if (!s) return '';
+        if (!so.periksa) return '<h3>Pemeriksaan AI belum aktif</h3><p>Server masih versi lama. Deploy dulu berkas index.ts yang terbaru, lalu muat ulang halaman ini.</p>';
+        if (so.jalan && so.jalan.to === so.to && so.jalan.sub === k) return '<h3><span class="spinner"></span>AI sedang memeriksa</h3><p role="status">' + esc(so.jalan.teks) + '</p><p>Bisa beberapa menit. Kamu boleh membaca soal lain, tapi jangan tutup halaman ini.</p>';
+        var galat = so.gagal[so.to + k] ? '<p class="so-galat" role="alert">' + esc(so.gagal[so.to + k]) + '</p>' : '';
+        var kotakKey = '<label>Key Gemini<input id="so-key" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel key di sini" value="' + escAttr(kunciAi()) + '"></label><p class="so-kecil">Key hanya disimpan di tab ini. Ambil di aistudio.google.com/apikey.</p>';
+        var lain = so.jalan ? ' disabled' : '';
+        if (!sudah && !(c && c.selesai_at)) return '<h3>Periksa ' + NAMA_SUBTES[k] + '</h3><p>AI mengerjakan setiap soal tanpa melihat kunci, lalu mencocokkannya. Kamu yang memutuskan.</p>' + galat + kotakKey +
+            '<button type="button" class="so-emas" data-so="periksa"' + lain + '>' + (galat ? 'Coba lagi' : 'Periksa ' + k) + '</button>' + (c ? '<button type="button" class="so-garis" data-so="selesai">Selesai tanpa AI, sudah saya baca sendiri</button>' : '');
+        if (p && !p.putus) {
+            h = '<p class="so-kecil">Pendapat AI untuk ' + esc(s.id) + '</p><h3>' + renderMath(p.judul) + '</h3><div class="so-isi">' + renderMath(p.isi) + '</div>';
+            if (p.usul) h += '<div class="so-usul"><b>Usulan:</b> ' + renderMath(p.usul) + (p.baru ? '<p class="so-kecil">Yang berubah: ' + esc(bagianBerubah(s, p.baru)) + '.</p>' : '') + '</div>';
+            return h + galat + (p.baru ? '<button type="button" class="so-emas" data-so="terima">Terima</button><button type="button" class="so-garis" data-so="tolak">Tolak</button>'
+                : '<p class="so-kecil">AI tidak menuliskan perbaikannya. Kamu bisa mengubahnya sendiri atau membiarkannya.</p><button type="button" class="so-emas" data-so="ubah">Ubah sendiri</button><button type="button" class="so-garis" data-so="tolak">Biarkan seperti ini</button>');
+        }
+        var ulang = '<details class="so-ulang"><summary>Periksa lagi dengan AI</summary>' + (kunciAi() ? '' : kotakKey) + '<button type="button" class="so-garis" data-so="satu"' + lain + '>Hanya ' + esc(s.id) + '</button><button type="button" class="so-garis" data-so="periksa"' + lain + '>Semua soal ' + k + '</button></details>';
+        if (p) return '<h3>' + ({ terima: 'Usulan diterima. Soalnya sudah diubah.', tolak: 'Dibiarkan. Soalnya tetap.', ubah: 'Sudah kamu ubah sendiri.' })[p.putus] + '</h3><p>' + esc(p.judul) + '</p>' + galat + '<button type="button" class="so-garis" data-so="urung">Batalkan keputusan</button>' + ulang;
+        if (!sudah) return '<h3>' + k + ' selesai tanpa AI</h3><p>Kamu menandainya sudah dibaca sendiri.</p>' + galat + ulang;
+        return '<h3>' + esc(s.id) + ' cocok</h3><p>Jawaban AI sama dengan kunci, dan tidak ada yang janggal. Tetap baca sekali sebelum menekan Selesai.</p>' + galat + ulang;
+    }
+    function gambarPanel() { var e = el('so-panel'); if (e) e.innerHTML = isiPanel(); }
+    function gambarNomor() {
+        var e = el('so-nomor'); if (!e) return;
+        var k = subtesAktif, c = catatanSub(k), sudah = !!(c && c.diperiksa_at), p = pendapatSub(k), s = soalIni();
+        e.innerHTML = '<div class="so-kotak" role="group" aria-label="Nomor soal">' + soalSub(k).map(function (x) {
+            var tunggu = p[x.id] && !p[x.id].putus;
+            return '<button type="button" data-nomor="' + x.nomor + '" aria-pressed="' + (x === s) + '" class="' + (tunggu ? 'tunggu' : sudah ? 'cocok' : '') + '" aria-label="' + esc(x.id) + (tunggu ? ', ada pendapat AI' : '') + '">' + x.nomor + '</button>';
+        }).join('') + '</div>' + (sudah ? '<p class="so-arti">Garis merah: pendapat AI menunggu keputusanmu. Garis hijau: beres.</p>' : '');
+    }
+    function gambarBawah() {
+        var e = el('so-bawah'), k = subtesAktif, c = catatanSub(k), n = soalSub(k).length, sisa = menunggu(k), semua = Object.keys(pendapatSub(k)).length;
+        if (!n || !so.periksa) { e.innerHTML = ''; return; }
+        var lanjut = SUBTES.filter(function (x) { return x !== k && soalSub(x).length && catatanSub(x) && !catatanSub(x).selesai_at; })[0];
+        if (c && c.selesai_at) { e.innerHTML = '<p><b>✓ ' + NAMA_SUBTES[k] + ' selesai.</b>' + (lanjut ? '' : ' Tidak ada subtes lain yang menunggu.') + '</p>' + (lanjut ? '<button type="button" class="ps-btn utama" data-lanjut="' + lanjut + '">Lanjut ' + lanjut + '</button>' : ''); return; }
+        var bisa = c && c.diperiksa_at && !sisa.length;
+        e.innerHTML = '<p>' + (!c ? 'Soal ini tidak masuk lewat unggahan, jadi pemeriksaannya tidak wajib.' : !c.diperiksa_at ? 'Kamu bisa membaca dulu sendiri, atau langsung minta AI memeriksa.'
+            : (n - semua) + ' soal cocok, ' + (sisa.length ? sisa.length + ' pendapat menunggu keputusanmu.' : 'semua pendapat sudah kamu putuskan.')) + '</p>' +
+            (!c ? '' : sisa.length && !(soalIni() && sisa.indexOf(soalIni().id) >= 0) ? '<button type="button" class="ps-btn" data-nomor="' + sisa[0].split('-')[1] + '">Lihat ' + sisa[0] + '</button>' : '') +
+            (c ? '<button type="button" class="ps-btn utama" data-so="selesai"' + (bisa ? '' : ' disabled') + '>' + (bisa && lanjut ? 'Selesai, lanjut ' + lanjut : 'Selesai ' + k) + '</button>' : '');
+    }
+    function renderTabSoal() {
+        var ada = soalTerakhir.length > 0;
+        el('judul-soal').textContent = 'Soal ' + (so.to || '');
+        el('sub-soal').textContent = teksSubSoal();
+        el('tab-subtes').innerHTML = !ada ? '' : SUBTES.map(function (k) {
+            var c = catatanSub(k), n = soalSub(k).length, sisa = menunggu(k).length;
+            return '<button type="button" data-subtes="' + k + '" aria-pressed="' + (k === subtesAktif) + '"><b>' + (c && c.selesai_at ? '✓ ' : '') + '<span class="so-panjang">' + NAMA_SUBTES[k] + '</span><span class="so-pendek">' + k + '</span></b><small>' +
+                (n !== JUMLAH_SOAL[k] ? n + ' dari ' + JUMLAH_SOAL[k] + ' soal' : c && c.selesai_at ? 'Selesai' : sisa ? sisa + ' pendapat' : c && c.diperiksa_at ? 'Diperiksa' : c ? 'Belum diperiksa' : n + ' soal') + '</small></button>';
+        }).join('');
+        var s = soalIni();
+        el('isi-soal').innerHTML = s ? '<div class="so-kisi"><div id="so-nomor"></div><div id="so-kartu">' + kartuSoal(s) + '</div><div id="so-panel" class="so-panel"></div></div>' : ada ? '<p class="so-arti">Belum ada soal untuk subtes ini.</p>' : '';
+        gambarNomor(); gambarPanel(); gambarBawah(); gambarUnggah();
     }
 
     // ---------- Formulir ubah soal (keputusan 43a) ----------
@@ -1008,6 +1110,11 @@
             });
             pesanUmum('Soal ' + s.id + ' tersimpan.', false);
             tawarkanNilaiUlang(pilihanTO().id, s.id, j);
+            var semua = JSON.parse(JSON.stringify(pendapatSub(s.subtes)));
+            if (semua[s.id] && !semua[s.id].putus) {
+                semua[s.id].putus = 'ubah'; semua[s.id].lama = salinanSoal(s);
+                await simpanPendapat(so.to, s.subtes, semua);
+            }
             await muatSoal();
         } catch (e) {
             pesan.textContent = teksError(e.error, e.status);
@@ -1039,55 +1146,200 @@
         box.scrollIntoView({ block: 'nearest' });
     }
 
-    function renderTabSoal() {
-        var hitung = {};
-        SUBTES.forEach(function (k) {
-            hitung[k] = soalTerakhir.filter(function (s) { return s.subtes === k; }).length;
-        });
-        el('tab-subtes').innerHTML = SUBTES.map(function (k) {
-            var aktif = k === subtesAktif;
-            return '<button type="button" data-subtes="' + k + '" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold cursor-pointer ' +
-                (aktif ? 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'
-                       : 'bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone') +
-                '">' + k + ' (' + hitung[k] + ')</button>';
-        }).join('');
-        el('sub-soal').textContent = teksSubSoal();
-        var daftar = soalTerakhir.filter(function (s) { return s.subtes === subtesAktif; });
-        el('isi-soal').innerHTML = daftar.length
-            ? daftar.map(kartuSoal).join('')
-            : '<div class="text-sm font-medium">Belum ada soal untuk subtes ini.</div>';
-    }
-
     async function muatSoal() {
         var t = pilihanTO();
         if (!t) return;
+        if (so.to !== t.id) { so.to = t.id; so.pilih = { PU: 1, PK: 1, PM: 1 }; so.usulan = false; so.berkas = null; so.galatBerkas = ''; so.unggah = false; subtesAktif = 'PU'; }
         el('sub-soal').textContent = 'Memuat soal…';
         try {
             var j = await panggil({ aksi: 'admin_soal_list', tryout_id: t.id });
+            if (so.to !== t.id) return;
             soalTerakhir = j.soal || [];
+            so.periksa = null;
+            if (Array.isArray(j.periksa)) { so.periksa = {}; j.periksa.forEach(function (x) { so.periksa[x.subtes] = x; }); }
             renderTabSoal();
         } catch (e) {
             el('sub-soal').textContent = 'Soal gagal dimuat.';
-            el('isi-soal').innerHTML = '<button id="coba-soal" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Muat ulang soal</button>';
+            el('isi-soal').innerHTML = '<button id="coba-soal" type="button" class="ps-btn utama">Muat ulang soal</button>';
+            el('so-bawah').innerHTML = '';
             el('coba-soal').onclick = muatSoal;
             pesanUmum(teksError(e.error, e.status), true);
         }
     }
 
-    el('isi-soal').addEventListener('click', function (ev) {
-        var bt = ev.target.closest('button[data-tingkat-soal]');
-        if (bt) { ubahTingkat(bt); return; }
-        var b = ev.target.closest('button[data-ubah-soal]');
-        if (!b) return;
-        bukaUbahSoal(b.getAttribute('data-ubah-soal'));
-    });
+    // ---------- Unggah soal dari berkas JSON ----------
+    function gambarUnggah() {
+        var e = el('so-unggah'), t = pilihanTO() || {}, kosong = !soalTerakhir.length, buka = so.unggah || kosong, b = so.berkas, h = '';
+        el('btn-unggah').classList.toggle('hidden', kosong || !so.periksa);
+        el('btn-unggah').textContent = so.unggah ? 'Batal unggah' : 'Unggah soal';
+        e.classList.toggle('hidden', !buka); if (!buka) { e.innerHTML = ''; return; }
+        if (!so.periksa) { e.innerHTML = '<p class="so-arti">Unggah soal belum aktif. Deploy dulu berkas index.ts yang terbaru, lalu muat ulang halaman ini.</p>'; return; }
+        if (t.status === 'dibuka') { e.innerHTML = '<p class="so-arti">' + esc(t.id) + ' sedang dibuka. Nonaktifkan dulu di tab Status sebelum mengganti soalnya.</p>'; return; }
+        h = '<div id="so-jatuh" class="so-jatuh"><p class="so-besar"><span class="so-panjang">Tarik berkas JSON ke sini</span><span class="so-pendek">Pilih berkas JSON</span></p><p>Satu berkas berisi semua subtes, atau tiga berkas terpisah.</p><label class="ps-btn so-pilih" for="so-berkas">Pilih berkas</label><input id="so-berkas" type="file" multiple accept=".json,.txt,application/json,text/plain">' +
+            '<details><summary>Atau tempel teks JSON</summary><textarea id="so-tempel" rows="5" aria-label="Teks JSON" spellcheck="false"></textarea><button type="button" class="ps-btn" data-so="tempel">Baca teks</button></details></div>';
+        if (so.galatBerkas) h += '<div class="so-hasil"><p class="so-galat" role="alert">' + esc(so.galatBerkas) + '</p></div>';
+        else if (b) {
+            var kode = SUBTES.filter(function (k) { return b.bagian[k]; }), ganti = kode.filter(function (k) { return soalSub(k).length; });
+            h += '<div class="so-hasil"><p class="so-besar">' + (b.galat.length ? b.galat.length + ' hal perlu dibetulkan dulu' : esc(b.nama) + ' terbaca lengkap') + '</p>';
+            if (b.galat.length) {
+                h += '<p>Belum ada yang masuk ke ' + esc(t.id) + '. Salin daftar ini, lalu kirim ke AI pembuat soalnya.</p><ul>' + b.galat.slice(0, 30).map(function (g) { return '<li>' + esc(barisGalat(g)) + '</li>'; }).join('') + (b.galat.length > 30 ? '<li>dan ' + (b.galat.length - 30) + ' lainnya</li>' : '') + '</ul><button type="button" class="ps-btn utama penuh" data-so="salin">Salin daftar perbaikan</button>';
+            } else {
+                h += '<p>Setiap soal langsung masuk ke subtes dan nomornya.</p>' + kode.map(function (k) {
+                    var bc = {}; b.bagian[k].soal.forEach(function (s) { if (s.konten.passage) bc[s.konten.passage] = 1; }); bc = Object.keys(bc).length;
+                    return '<div class="so-ringkas"><b>' + NAMA_SUBTES[k] + '</b><span>' + b.bagian[k].soal.length + ' soal' + (bc ? ', ' + bc + ' bacaan' : '') + '</span></div>';
+                }).join('') + (b.catatan.length ? '<details class="so-bahas"><summary>' + b.catatan.length + ' catatan kecil</summary><ul>' + b.catatan.map(function (g) { return '<li>' + esc(barisGalat(g)) + '</li>'; }).join('') + '</ul></details>' : '') +
+                (ganti.length ? '<p class="so-galat">Soal ' + ganti.join(', ') + ' yang sekarang ada di ' + esc(t.id) + ' akan diganti seluruhnya. Unduh backup dulu kalau masih dibutuhkan.</p>' : '') +
+                '<button type="button" class="ps-btn utama penuh" data-so="masukkan"' + (so.sibuk ? ' disabled' : '') + '>' + (so.sibuk ? 'Memasukkan…' : (ganti.length ? 'Ganti dengan ' : 'Masukkan ') + b.soal.length + ' soal ' + (ganti.length ? 'ini' : 'ke ' + esc(t.id))) + '</button>';
+            }
+            h += '</div>';
+        }
+        e.innerHTML = h;
+    }
+    function barisGalat(g) { return (g.subtes ? g.subtes + (g.nomor ? ' nomor ' + g.nomor : '') + ': ' : '') + g.pesan; }
+    function terimaBerkas(daftar) {
+        var t = pilihanTO() || {}, b = window.bacaBerkasSoal(daftar, { cekRumus: cekRumus });
+        so.galatBerkas = ''; so.berkas = null; so.unggah = true;
+        if (b.to && b.to.toUpperCase() !== String(t.id).toUpperCase() && b.soal.length) {
+            var ada = daftarTO.some(function (x) { return x.id.toUpperCase() === b.to.toUpperCase(); });
+            so.galatBerkas = 'Berkas ini untuk ' + b.to + ', padahal yang sedang dipilih ' + t.id + '. ' + (ada ? 'Pilih ' + b.to + ' di atas, lalu unggah lagi.' : 'Buat ' + b.to + ' dulu lewat "Buat TO baru" di bawah, lalu unggah lagi.');
+        } else { b.nama = daftar.length === 1 ? daftar[0].nama : daftar.length + ' berkas'; so.berkas = b; }
+        gambarUnggah();
+    }
+    async function bacaPilihan(files) {
+        files = Array.prototype.slice.call(files || [], 0, 6); if (!files.length) return;
+        if (files.some(function (f) { return f.size > 3000000; })) { so.berkas = null; so.galatBerkas = 'Berkasnya terlalu besar. Berkas soal biasanya di bawah 1 MB.'; gambarUnggah(); return; }
+        try { terimaBerkas(await Promise.all(files.map(async function (f) { return { nama: f.name, teks: await f.text() }; }))); }
+        catch (e) { so.berkas = null; so.galatBerkas = 'Berkas tidak bisa dibaca. Coba pilih lagi.'; gambarUnggah(); }
+    }
+    async function masukkanSoal() {
+        var b = so.berkas, to = so.to; if (!b || b.galat.length || so.sibuk) return;
+        so.sibuk = true; gambarUnggah();
+        try {
+            var j = await panggil({ aksi: 'admin_soal_unggah', tryout_id: to, soal: b.soal });
+            SUBTES.forEach(function (k) { if (b.bagian[k]) { delete so.simpan[to + k]; delete so.gagal[to + k]; } });
+            so.sibuk = false; so.berkas = null; so.unggah = false;
+            if (so.to !== to) return;
+            subtesAktif = SUBTES.filter(function (k) { return b.bagian[k]; })[0]; so.pilih = { PU: 1, PK: 1, PM: 1 };
+            await muatSoal();
+            pesanUmum(j.jumlah + ' soal masuk ke ' + to + '. Sekarang periksa ' + subtesAktif + '.');
+            naikkan(el('tab-subtes'));
+        } catch (e) { so.sibuk = false; pesanUmum(teksError(e.error, e.status), true); gambarUnggah(); }
+    }
 
-    el('tab-subtes').onclick = function (ev) {
-        var b = ev.target.closest('button[data-subtes]');
-        if (!b) return;
-        subtesAktif = b.getAttribute('data-subtes');
-        renderTabSoal();
+    // ---------- Periksa dengan AI, lalu terima atau tolak ----------
+    var GALAT_AI = {
+        key_salah: 'Key Gemini tidak diterima. Periksa lagi, lalu tempel ulang.', kuota: 'Jatah Gemini gratis hari ini habis. Coba lagi besok, atau pakai key lain. Bagian yang sudah selesai tidak diulang.',
+        sibuk: 'Gemini sedang sibuk. Coba lagi sebentar. Bagian yang sudah selesai tidak diulang.', lama: 'Gemini terlalu lama menjawab. Coba lagi. Bagian yang sudah selesai tidak diulang.',
+        jaringan: 'Internet terputus. Coba lagi. Bagian yang sudah selesai tidak diulang.', jawaban_rusak: 'Jawaban AI tidak lengkap. Coba lagi. Bagian yang sudah selesai tidak diulang.', model: 'Model Gemini yang dipakai sudah tidak ada. Beri tahu Claude supaya diganti.'
     };
+    function simpanPendapat(to, k, pendapat, baru) {
+        return panggil({ aksi: 'admin_soal_periksa', tryout_id: to, subtes: k, pendapat: pendapat, baru: !!baru }).then(function (j) { if (so.to === to && so.periksa) so.periksa[k] = j.periksa; return j; });
+    }
+    function gambarSegar() {
+        // Formulir yang sedang diisi tidak boleh hilang hanya karena AI selesai.
+        if (!el('form-ubah-soal')) { renderTabSoal(); return; }
+        gambarNomor(); gambarPanel(); gambarBawah(); el('sub-soal').textContent = teksSubSoal();
+    }
+    async function jalankanPeriksa(satu) {
+        var k = subtesAktif, to = so.to, kotak = el('so-key'), key = kotak ? kotak.value.trim() : kunciAi(), tanda = to + k;
+        if (so.jalan) return;
+        if (!key) { so.gagal[tanda] = 'Tempel dulu key Gemini.'; gambarPanel(); if (el('so-key')) el('so-key').focus(); return; }
+        kunciAi(key); delete so.gagal[tanda];
+        var s = soalIni(), daftar = (satu ? [s] : soalSub(k)).map(function (x) { return JSON.parse(JSON.stringify(x)); }), dulu = pendapatSub(k);
+        // Hasil sebagian hanya dipakai lagi kalau soalnya belum berubah sejak percobaan sebelumnya.
+        var sidik = JSON.stringify(daftar), simpan = !satu && so.simpan[tanda] && so.simpan[tanda].sidik === sidik ? so.simpan[tanda] : { sidik: sidik };
+        if (!satu) so.simpan[tanda] = simpan;
+        so.jalan = { to: to, sub: k, teks: 'Memulai…' }; gambarPanel();
+        try {
+            if (daftar.some(function (x) { return x.jawaban == null; })) throw { kode: '', pesan: 'Ada soal yang belum punya kunci. Isi dulu kuncinya lewat Ubah sendiri.' };
+            var hasil = await window.periksaDenganAI({ key: key, soal: daftar, simpan: simpan, cekRumus: cekRumus, langkah: function (ke, dari, teks) { lastAktif = Date.now(); so.jalan.teks = 'Langkah ' + ke + ' dari ' + dari + ': ' + teks + '.'; gambarPanel(); } });
+            if (satu) { var p = Object.assign({}, so.to === to ? pendapatSub(k) : dulu); delete p[s.id]; hasil = Object.assign(p, hasil); }
+            await simpanPendapat(to, k, hasil, true);
+            delete so.simpan[tanda]; so.jalan = null;
+            if (so.to === to) {
+                var tunggu = menunggu(k);
+                if (!satu && k === subtesAktif && tunggu.length && !el('form-ubah-soal')) { so.pilih[k] = Number(tunggu[0].split('-')[1]); so.usulan = false; }
+                gambarSegar();
+            }
+            var n = Object.keys(hasil).filter(function (id) { return !hasil[id].putus; }).length;
+            pesanUmum(satu ? s.id + (hasil[s.id] ? ': ada pendapat AI.' : ' cocok.') : 'Pemeriksaan ' + k + ' ' + to + ' selesai. ' + (n ? n + ' pendapat menunggu keputusanmu.' : 'Semua cocok.'));
+        } catch (e) {
+            so.jalan = null;
+            if (e && e.kode === 'key_salah') kunciAi('');
+            so.gagal[tanda] = (e && e.pesan) || GALAT_AI[e && e.kode] || teksError(e && e.error, e && e.status);
+            gambarSegar();
+        }
+    }
+    function isiSoalUntukUbah(x) { var k = x.konten || {}, o = { text: k.text, topic: k.topic }; if (k.options) o.options = k.options; if (k.statements) o.statements = k.statements.map(function (y) { return y.text; }); return o; }
+    async function pasangSoal(to, s, x) {
+        var j = await panggil({ aksi: 'admin_soal_ubah', tryout_id: to, soal_id: s.id, konten: isiSoalUntukUbah(x), jawaban: x.jawaban, pembahasan: x.pembahasan || '' });
+        if (x.tingkat && x.tingkat !== s.tingkat) await panggil({ aksi: 'admin_soal_tingkat', tryout_id: to, soal_id: s.id, tingkat: x.tingkat });
+        tawarkanNilaiUlang(to, s.id, j);
+    }
+    function salinanSoal(s) { return JSON.parse(JSON.stringify({ konten: s.konten, jawaban: s.jawaban, pembahasan: s.pembahasan, tingkat: s.tingkat })); }
+    async function putuskan(apa) {
+        var k = subtesAktif, to = so.to, s = soalIni(), semua = JSON.parse(JSON.stringify(pendapatSub(k))), p = s && semua[s.id];
+        if (!p || so.sibuk) return;
+        so.sibuk = true; el('so-panel').querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+        var berubah = false;
+        try {
+            if (apa === 'terima') { p.lama = salinanSoal(s); await pasangSoal(to, s, p.baru); berubah = true; p.putus = 'terima'; }
+            else if (apa === 'tolak') p.putus = 'tolak';
+            else { if (p.putus !== 'tolak' && p.lama) { await pasangSoal(to, s, p.lama); berubah = true; } p.putus = null; delete p.lama; }
+            await simpanPendapat(to, k, semua);
+            so.usulan = false;
+            if (apa !== 'urung' && so.to === to) { var sisa = menunggu(k).map(function (id) { return Number(id.split('-')[1]); }), depan = sisa.filter(function (n) { return n > s.nomor; })[0] || sisa[0]; if (depan) so.pilih[k] = depan; }
+            pesanUmum(apa === 'terima' ? s.id + ' sudah diubah sesuai usulan.' : apa === 'tolak' ? s.id + ' dibiarkan seperti semula.' : 'Keputusan ' + s.id + ' dibatalkan.');
+        } catch (e) { pesanUmum(teksError(e.error, e.status), true); }
+        so.sibuk = false;
+        if (berubah) await muatSoal(); else renderTabSoal();
+    }
+    async function selesaikanSubtes() {
+        var k = subtesAktif, to = so.to; if (so.sibuk) return; so.sibuk = true;
+        try {
+            var j = await panggil({ aksi: 'admin_soal_selesai', tryout_id: to, subtes: k, selesai: true });
+            if (so.to === to) {
+                so.periksa[k] = j.periksa;
+                var lanjut = SUBTES.filter(function (x) { return soalSub(x).length && catatanSub(x) && !catatanSub(x).selesai_at; })[0];
+                if (lanjut) { subtesAktif = lanjut; so.usulan = false; }
+                so.sibuk = false; renderTabSoal(); naikkan(el('tab-subtes'));
+                pesanUmum(k + ' selesai. ' + (lanjut ? 'Lanjut ' + lanjut + '.' : to + ' siap dibuka lewat tab Status.'));
+            }
+        } catch (e) { pesanUmum(teksError(e.error, e.status), true); }
+        so.sibuk = false;
+    }
+    function pindahNomor(n) {
+        if (!n) return; so.pilih[subtesAktif] = Number(n); so.usulan = false; renderTabSoal();
+        if (window.innerWidth < 700) el('so-kartu').scrollIntoView({ block: 'start' });
+    }
+    el('tab-soal').addEventListener('click', function (ev) {
+        var b = ev.target.closest('button'); if (!b || b.disabled) return;
+        var d = b.dataset;
+        if (d.tingkatSoal) ubahTingkat(b);
+        else if (d.ubahSoal) bukaUbahSoal(d.ubahSoal);
+        else if (d.versi) { so.usulan = d.versi === 'usulan'; el('so-kartu').innerHTML = kartuSoal(soalIni()); }
+        else if (d.nomor) pindahNomor(d.nomor);
+        else if (d.lanjut) { subtesAktif = d.lanjut; so.usulan = false; renderTabSoal(); naikkan(el('tab-subtes')); }
+        else if (d.subtes) { subtesAktif = d.subtes; so.usulan = false; renderTabSoal(); }
+        else if (d.so === 'periksa') jalankanPeriksa(false);
+        else if (d.so === 'satu') jalankanPeriksa(true);
+        else if (d.so === 'terima' || d.so === 'tolak' || d.so === 'urung') putuskan(d.so);
+        else if (d.so === 'ubah') { bukaUbahSoal(soalIni().id); el('so-kartu').scrollIntoView({ block: 'nearest' }); }
+        else if (d.so === 'selesai') selesaikanSubtes();
+        else if (d.so === 'masukkan') masukkanSoal();
+        else if (d.so === 'tempel') { if (el('so-tempel').value.trim()) terimaBerkas([{ nama: 'Teks JSON', teks: el('so-tempel').value }]); }
+        else if (d.so === 'salin') navigator.clipboard.writeText('Betulkan hal berikut, lalu kirim ulang JSON lengkapnya:\n' + so.berkas.galat.map(function (g) { return '- ' + barisGalat(g); }).join('\n')).then(function () { pesanUmum('Daftar perbaikan disalin.'); }, function () { pesanUmum('Gagal menyalin. Blok daftarnya, lalu salin sendiri.', true); });
+    });
+    el('tab-soal').addEventListener('toggle', function (ev) { if (ev.target.classList && ev.target.classList.contains('so-bahas') && ev.target.closest('#so-kartu')) so.bahas = ev.target.open; }, true);
+    el('tab-soal').addEventListener('change', function (ev) { if (ev.target.id === 'so-berkas') bacaPilihan(ev.target.files); });
+    el('tab-soal').addEventListener('input', function (ev) { if (ev.target.id === 'so-key') kunciAi(ev.target.value.trim()); });
+    ['dragover', 'dragleave', 'drop'].forEach(function (n) {
+        el('so-unggah').addEventListener(n, function (ev) {
+            var z = el('so-jatuh'); if (!z) return; ev.preventDefault(); z.classList.toggle('atas', n === 'dragover');
+            if (n === 'drop' && ev.dataTransfer) bacaPilihan(ev.dataTransfer.files);
+        });
+    });
+    el('btn-unggah').onclick = function () { so.unggah = !so.unggah; so.berkas = null; so.galatBerkas = ''; gambarUnggah(); };
 
     // ---------- Buat TO baru ----------
     el('btn-buat').onclick = async function () {
