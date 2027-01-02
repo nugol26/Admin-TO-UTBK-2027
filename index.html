@@ -179,6 +179,8 @@
         .ps-orang h2 { font-size: 23px; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
         .ps-orang > p { margin-top: 3px; font-size: 14.5px; color: var(--ps-halus); overflow-wrap: anywhere; }
         .ps-nomor { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--ps-garis); font-size: 14.5px; }
+        .ps .ps-tgl { display: block; width: 100%; min-height: 48px; margin-top: 8px; padding: 0 14px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; background: var(--ps-isian); color: inherit; font-size: 16px; font-weight: 400; } .dark .ps .ps-tgl { color-scheme: dark; }
+        .ps-semua { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; cursor: pointer; } .ps-semua input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: var(--ps-utama); }
         .ps-nomor b { font-weight: 600; } .ps-nomor small { display: block; font-size: 13px; color: var(--ps-halus); }
         .ps-rinci h3 { margin: 22px 0 6px; font-size: 15px; font-weight: 700; }
         .ps-to { border-top: 1px solid var(--ps-garis); padding: 12px 0; }
@@ -596,6 +598,10 @@
         durasi_tidak_valid: 'Durasi harus bilangan bulat lebih dari 0.',
         id_sudah_ada: 'ID TO sudah dipakai.',
         gagal_buat_tryout: 'Gagal membuat TO.',
+        tanggal_kosong: 'Isi tanggalnya dulu.',
+        tanggal_lewat: 'Tanggalnya sudah lewat. Pilih hari ini atau sesudahnya.',
+        gagal_simpan_berlaku: 'Masa berlaku belum tersimpan. Coba lagi.',
+        berlaku_belum_tersimpan: 'Peserta sudah ditambahkan, tetapi masa berlakunya belum tersimpan. Buka salah satu peserta, lalu tekan Ubah.',
         gagal_buat_subtes: 'Gagal membuat subtes. TO tidak jadi dibuat.'
     };
     function teksError(kode, status) {
@@ -1771,14 +1777,42 @@
         }
         return isi + '</div>';
     }
+    // ---- Masa berlaku akun ----
+    // Setelah tanggal ini peserta tidak bisa memulai TO. Hasil, Mikrocek, Remedial, dan Evaluasi Diri tetap bisa dibuka.
+    function psTglWib(d) { return new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' }); }
+    function psTglTeks(d) { return new Date(d).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' }); }
+    // Satu bulan dari hari ini. Tanggal yang tidak ada di bulan depan (misalnya 31) jatuh ke hari terakhir bulan itu.
+    function psSebulan() {
+        var k = psTglWib(Date.now()).split('-').map(Number), akhir = new Date(Date.UTC(k[0], k[1] + 1, 0)).getUTCDate();
+        return new Date(Date.UTC(k[0], k[1], Math.min(k[2], akhir))).toISOString().slice(0, 10);
+    }
+    function psIsiTgl(id, nilai) { return '<input type="date" id="' + id + '" class="ps-tgl" value="' + esc(nilai) + '" min="' + psTglWib(Date.now()) + '">'; }
+    function psBerlaku(p) {
+        if (ps.tanya === 'berlaku') {
+            var n = (ps.data || []).length;
+            return '<div class="ps-tanya"><label for="ps-berlaku" style="font-weight:600">Akun berlaku sampai</label>' + psIsiTgl('ps-berlaku', p.berlaku_sampai && new Date(p.berlaku_sampai) > new Date() ? psTglWib(p.berlaku_sampai) : psSebulan()) +
+                '<p class="ps-catatan">Setelah tanggal ini peserta tidak bisa memulai TO. Hasil dan Evaluasi Diri tetap bisa dibuka.</p>' +
+                (n > 1 ? '<label class="ps-semua"><input type="checkbox" id="ps-semua"><span>Pakai tanggal ini untuk semua ' + n + ' peserta</span></label>' : '') +
+                '<div><button type="button" class="ps-btn" data-ps="batal">Batal</button><button type="button" class="ps-btn utama" data-ps="berlaku">Simpan</button></div></div>';
+        }
+        var habis = p.berlaku_sampai && new Date(p.berlaku_sampai) < new Date();
+        return '<div class="ps-nomor"><span>' + (habis ? '<b style="color:var(--ps-merah)">Masa berlaku habis</b><small>' + esc(psTglTeks(p.berlaku_sampai)) + '</small>' : '<b>Berlaku sampai</b><small>' + (p.berlaku_sampai ? esc(psTglTeks(p.berlaku_sampai)) : 'tanpa batas') + '</small>') +
+            '</span><button type="button" class="ps-btn" data-ps="minta" data-nilai="berlaku">Ubah</button></div>';
+    }
+    async function psAturBerlaku(ids, tanggal) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal || '')) throw { error: 'tanggal_kosong' };
+        if (tanggal < psTglWib(Date.now())) throw { error: 'tanggal_lewat' };
+        var j = await sb.rpc('admin_atur_berlaku', { p_ids: ids, p_tanggal: tanggal });
+        if (j.error) throw { error: 'gagal_simpan_berlaku', status: j.status };
+    }
     function psGambarRinci() {
         var kotak = el('ps-rinci'), balik = '<button type="button" class="ps-balik" data-ps="tutup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>' + (ps.asal ? 'Hasil' : 'Peserta') + '</button>';
         if (ps.mode === 'tambah') { kotak.innerHTML = balik + psTambah(); psHitung(); return; }
         var p = (ps.data || []).find(function (x) { return x.id === ps.pilih; });
         if (!p) { kotak.innerHTML = balik + '<p class="ps-kosong" style="padding:8px 0">Pilih satu peserta untuk melihat nilai dan kemajuannya.</p>'; return; }
         kotak.innerHTML = balik + '<div class="ps-orang"><h2>' + esc(psNama(p)) + '</h2>' + (p.nama ? '<p>' + esc(p.email) + '</p>' : '') +
-            '<div class="ps-nomor"><span><b>' + esc(p.nomor_peserta) + '</b>' + (p.berlaku_sampai ? '<small>berlaku sampai ' + esc(new Date(p.berlaku_sampai).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric' })) + '</small>' : '') + '</span>' +
-            '<button type="button" class="ps-btn" data-ps="salin" data-nilai="' + esc(p.nomor_peserta) + '">Salin</button></div></div>' +
+            '<div class="ps-nomor"><span><b>' + esc(p.nomor_peserta) + '</b>' + '</span>' +
+            '<button type="button" class="ps-btn" data-ps="salin" data-nilai="' + esc(p.nomor_peserta) + '">Salin</button></div>' + psBerlaku(p) + '</div>' +
             '<h3>Nilai dan kemajuan</h3>' + p.to.map(function (t) { return psTO(t, p); }).join('') +
             '<div class="ps-akhir">' + (!p.aktif ? '<p class="ps-catatan" style="margin:0 0 10px">Peserta ini nonaktif. Hasil lamanya tetap tersimpan.</p><button type="button" class="ps-btn utama penuh" data-ps="aktif" data-nilai="1">Aktifkan lagi</button>'
                 : ps.tanya === 'akun' ? '<div class="ps-tanya bahaya" style="margin:0">' + esc(psNama(p)) + ' tidak bisa masuk atau memulai TO. Hasilnya tetap tersimpan, dan akunnya bisa diaktifkan lagi.<div><button type="button" class="ps-btn" data-ps="batal">Batal</button><button type="button" class="ps-btn bahaya" data-ps="aktif" data-nilai="0">Nonaktifkan</button></div></div>'
@@ -1796,7 +1830,8 @@
             ps.jadi.map(function (x) { return '<div class="ps-jadi"><span>' + esc(x.email) + '</span><b>' + esc(x.nomor_peserta) + '</b></div>'; }).join('') +
             '<div class="ps-akhir"><button type="button" class="ps-btn utama penuh" data-ps="salin-semua">Salin semua nomor</button><button type="button" class="ps-btn penuh" style="margin-top:8px" data-ps="tutup">Selesai</button></div>';
         return '<div class="ps-orang"><h2>Tambah peserta</h2></div><label style="display:block;margin-top:10px;font-size:14.5px;font-weight:600;line-height:1.5">Tempel email peserta<span style="display:block;font-size:14px;font-weight:400;color:var(--ps-halus)">Boleh banyak sekaligus, langsung dari spreadsheet atau chat. Nomor peserta dibuat otomatis.</span>' +
-            '<textarea id="ps-teks" class="ps-teks" autocapitalize="none" spellcheck="false">' + esc(ps.teks) + '</textarea></label><div id="ps-hitung"></div>' +
+            '<textarea id="ps-teks" class="ps-teks" autocapitalize="none" spellcheck="false">' + esc(ps.teks) + '</textarea></label><label style="display:block;margin-top:14px;font-size:14.5px;font-weight:600;line-height:1.5">Akun berlaku sampai<span style="display:block;font-size:14px;font-weight:400;color:var(--ps-halus)">Setelah tanggal ini peserta tidak bisa memulai TO.</span>' +
+            psIsiTgl('ps-berlaku-baru', ps.berlaku || psSebulan()) + '</label><div id="ps-hitung"></div>' +
             '<button type="button" id="ps-simpan" class="ps-btn utama penuh" style="min-height:50px" data-ps="simpan"></button><button type="button" class="ps-btn penuh" style="margin-top:8px" data-ps="tutup">Batal</button>';
     }
     function psHitung() {
@@ -1858,6 +1893,7 @@
     el('bagian-peserta').addEventListener('input', function (ev) {
         if (ev.target.id === 'ps-cari') { ps.cari = ev.target.value; psGambarDaftar(); }
         if (ev.target.id === 'ps-teks') { ps.teks = ev.target.value; psHitung(); }
+        if (ev.target.id === 'ps-berlaku-baru') ps.berlaku = ev.target.value;
     });
     el('bagian-peserta').addEventListener('click', async function (ev) {
         var b = ev.target.closest('[data-ps]'); if (!b || ps.sibuk) return;
@@ -1881,10 +1917,20 @@
                 } else if (a === 'aktif') {
                     await panggil({ aksi: 'admin_peserta_aktif', email: p.email, aktif: v === '1' });
                     pesanUmum(psNama(p) + (v === '1' ? ' aktif lagi.' : ' dinonaktifkan.'));
+                } else if (a === 'berlaku') {
+                    var semua = el('ps-semua') && el('ps-semua').checked, tgl = el('ps-berlaku').value;
+                    await psAturBerlaku(semua ? ps.data.map(function (x) { return x.id; }) : [p.id], tgl);
+                    pesanUmum((semua ? 'Semua ' + ps.data.length + ' peserta' : psNama(p)) + ' berlaku sampai ' + psTglTeks(tgl + 'T12:00:00+07:00') + '.');
                 } else if (a === 'simpan') {
                     psHitung();
+                    var tglBaru = ps.berlaku || psSebulan();
+                    if (tglBaru < psTglWib(Date.now())) throw { error: 'tanggal_lewat' };
                     var j = await panggil({ aksi: 'admin_peserta_tambah', teks: ps.teks });
                     ps.jadi = j.ditambah || []; ps.teks = (j.tidak_valid || []).join('\n');
+                    // Tanggalnya disimpan setelah pesertanya ada. Kalau gagal, pesertanya tetap jadi dan pesannya menyebut itu.
+                    await muatPeserta();
+                    var emailJadi = ps.jadi.map(function (x) { return x.email; }), idBaru = (ps.data || []).filter(function (x) { return emailJadi.indexOf(x.email) !== -1; }).map(function (x) { return x.id; });
+                    if (idBaru.length) { try { await psAturBerlaku(idBaru, tglBaru); } catch (e2) { throw { error: 'berlaku_belum_tersimpan' }; } }
                 }
                 ps.tanya = '';
                 await muatPeserta();
