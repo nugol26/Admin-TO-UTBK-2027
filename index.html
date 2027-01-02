@@ -256,7 +256,6 @@
     <aside id="sidebar" class="hidden fixed inset-y-0 left-0 z-[56] w-64 p-4 bg-nugol-bone dark:bg-nugol-darkbg -translate-x-full transition-transform duration-300 md:static md:translate-x-0 md:w-56 md:shrink-0 md:self-start md:p-0">
         <nav class="md:sticky md:top-6 flex flex-col gap-2 bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-3 shadow-sm">
             <a href="#bagian-to" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Kelola TO</a>
-            <a href="#bagian-buat" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Buat TO</a>
             <a href="#bagian-hasil" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Hasil</a>
             <a id="nav-peserta" href="#bagian-peserta" class="nav-link hidden shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Peserta</a>
             <a id="nav-masukan" href="#bagian-masukan" class="nav-link shrink-0 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Masukan <span id="jml-masukan"></span></a>
@@ -351,10 +350,39 @@
         <div>
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Tryout</div>
                 <label for="pilih-to" class="sr-only">Pilih TO</label>
-                <select id="pilih-to" class="mt-1 min-h-[42px] px-3 rounded-xl text-base font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone"></select>
+                <div class="mt-1 flex flex-wrap items-center gap-2"><select id="pilih-to" class="max-w-full min-h-[42px] px-3 rounded-xl text-base font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone"></select>
+                <button id="btn-to-baru" type="button" aria-expanded="false" aria-controls="buat-to" class="min-h-[42px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">+ TO baru</button></div>
                 <div id="info-to" class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-2"></div>
         </div>
-        <div class="flex gap-2 border-b border-nugol-border dark:border-nugol-darkborder pb-3">
+        <!-- TO baru: dibuka dari tombol di samping pilihan TO. Selama terbuka, isi TO yang terpilih disembunyikan supaya tidak tertukar. -->
+        <form id="buat-to" class="hidden pt-4 border-t border-nugol-border dark:border-nugol-darkborder space-y-4">
+        <div><h2 class="text-xl font-bold">Buat TO baru</h2>
+        <p class="text-sm font-medium text-nugol/75 dark:text-nugol-bone/75 mt-1">Siswa belum bisa melihatnya. Setelah dibuat, kamu langsung ke tempat mengunggah soalnya.</p></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block text-sm font-semibold">ID TO
+                <input id="baru-id" type="text" placeholder="TO-2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold sm:col-span-2">Nama
+                <input id="baru-nama" type="text" maxlength="60" placeholder="Simulasi Tryout - 2 UTBK 2027" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block text-sm font-semibold">PU (detik)
+                <input id="baru-pu" type="number" min="1" value="480" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold">PK (detik)
+                <input id="baru-pk" type="number" min="1" value="1200" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+            <label class="block text-sm font-semibold">PM (detik)
+                <input id="baru-pm" type="number" min="1" value="2550" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
+            </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button id="btn-buat" type="submit" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buat TO</button>
+            <button id="btn-batal-buat" type="button" class="min-h-[40px] px-4 py-2 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Batal</button>
+        </div>
+        </form>
+        <div id="baris-tab" class="flex gap-2 border-b border-nugol-border dark:border-nugol-darkborder pb-3">
             <button type="button" data-tab="status" class="tab-btn px-4 py-2 rounded-xl text-sm font-extrabold cursor-pointer bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg">Status</button>
             <button type="button" data-tab="soal" class="tab-btn px-4 py-2 rounded-xl text-sm font-extrabold cursor-pointer text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder">Soal</button>
         </div>
@@ -416,38 +444,6 @@
             <div class="so-cadang"><p>Backup semua TO dalam satu file. File ini berisi kunci jawaban, jadi simpan di komputermu saja.<span id="hasil-backup" class="hidden mt-2 font-bold text-nugol dark:text-nugol-bone" role="status"></span></p>
                 <button id="btn-backup-soal" type="button" class="ps-btn">Unduh backup soal</button></div>
         </div>
-    </section>
-    <!-- Buat TO baru (dilipat, klik untuk membuka) -->
-    <section id="bagian-buat" class="hidden bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-5 sm:p-6 shadow-sm">
-        <details id="detail-buat" class="group">
-            <summary class="min-h-[40px] flex items-center cursor-pointer select-none text-sm font-extrabold text-nugol dark:text-nugol-bone list-none">+ Buat TO baru <span class="ml-2 text-xs font-medium opacity-70 group-open:hidden">(klik untuk membuka)</span></summary>
-            <div class="space-y-4 mt-4">
-        <div class="text-[11px] font-extrabold uppercase tracking-wider text-nugol-sand-hover dark:text-nugol-sand">Buat TO baru</div>
-        <p class="text-xs sm:text-sm font-medium text-nugol/75 dark:text-nugol-bone/75">TO baru dibuat dengan status draft. Soal diisi terpisah, lalu TO dibuka dari tombol di atas.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label class="block text-sm font-semibold">ID TO
-                <input id="baru-id" type="text" placeholder="TO-2" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-            </label>
-            <label class="block text-sm font-semibold sm:col-span-2">Nama
-                <input id="baru-nama" type="text" maxlength="60" placeholder="Simulasi Tryout - 2 UTBK 2027" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-            </label>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label class="block text-sm font-semibold">PU (detik)
-                <input id="baru-pu" type="number" min="1" value="480" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-            </label>
-            <label class="block text-sm font-semibold">PK (detik)
-                <input id="baru-pk" type="number" min="1" value="1200" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-            </label>
-            <label class="block text-sm font-semibold">PM (detik)
-                <input id="baru-pm" type="number" min="1" value="2550" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
-            </label>
-        </div>
-        <div>
-            <button id="btn-buat" type="button" class="min-h-[40px] px-5 py-2 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer hover:bg-nugol-hover dark:hover:bg-nugol-sand-hover">Buat TO</button>
-        </div>
-            </div>
-        </details>
     </section>
 
     <!-- Soal TO (baca saja) -->
@@ -679,7 +675,7 @@
 
     function tampilkanLogin() {
         el('bagian-login').classList.remove('hidden');
-        ['bagian-to', 'bagian-buat', 'bagian-hasil', 'bagian-peserta', 'bagian-akun'].forEach(function (id) { el(id).classList.add('hidden'); });
+        ['bagian-to', 'bagian-hasil', 'bagian-peserta', 'bagian-akun'].forEach(function (id) { el(id).classList.add('hidden'); });
         el('btn-keluar').hidden = true;
         el('btn-profil').hidden = true;
         el('sapaan').classList.add('hidden');
@@ -1225,7 +1221,7 @@
         b.nama = daftar.length === 1 ? daftar[0].nama : daftar.length + ' berkas';
         if (b.to && b.to.toUpperCase() !== String(t.id).toUpperCase() && b.soal.length) {
             var ada = daftarTO.some(function (x) { return x.id.toUpperCase() === b.to.toUpperCase(); });
-            so.galatBerkas = 'Di berkas ini tertulis ' + b.to + ', padahal yang sedang dipilih ' + t.id + '. Kalau memang untuk ' + b.to + ', ' + (ada ? 'pilih ' + b.to + ' di atas' : 'buat ' + b.to + ' dulu lewat "Buat TO baru" di bawah') + ', lalu unggah lagi.';
+            so.galatBerkas = 'Di berkas ini tertulis ' + b.to + ', padahal yang sedang dipilih ' + t.id + '. Kalau memang untuk ' + b.to + ', ' + (ada ? 'pilih ' + b.to + ' di atas' : 'buat ' + b.to + ' dulu lewat tombol "+ TO baru" di atas') + ', lalu unggah lagi.';
             so.tunda = { b: b, pesan: so.galatBerkas };
         } else so.berkas = b;
         gambarUnggah();
@@ -1385,7 +1381,22 @@
     });
 
     // ---------- Buat TO baru ----------
-    el('btn-buat').onclick = async function () {
+    function bukaBuatTO(buka) {
+        el('buat-to').classList.toggle('hidden', !buka);
+        ['baris-tab', 'info-to'].forEach(function (x) { el(x).classList.toggle('hidden', buka); });
+        el('btn-to-baru').setAttribute('aria-expanded', String(buka)); el('btn-to-baru').classList.toggle('hidden', buka);
+        el('pilih-to').disabled = buka;
+        if (!buka) { tampilTab(tabTO); return; }
+        el('tab-status').classList.add('hidden'); el('tab-soal').classList.add('hidden');
+        // Nomor berikutnya dan judulnya diisi otomatis, tetap bisa diubah.
+        var akhir = daftarTO.reduce(function (a, t) { var m = /^TO-(\d+)$/i.exec(t.id); return m ? Math.max(a, Number(m[1])) : a; }, 0);
+        el('baru-id').value = 'TO-' + (akhir + 1); el('baru-nama').value = el('baru-nama').dataset.bawaan = judulBawaan(el('baru-id').value);
+        el('baru-id').focus();
+    }
+    el('btn-to-baru').onclick = function () { bukaBuatTO(true); };
+    el('btn-batal-buat').onclick = function () { bukaBuatTO(false); };
+    el('buat-to').onsubmit = async function (ev) {
+        ev.preventDefault();
         var subtes = SUBTES.map(function (kode) {
             return { kode: kode, durasi_detik: Number(el('baru-' + kode.toLowerCase()).value) };
         });
@@ -1401,8 +1412,9 @@
             var idBaru = el('baru-id').value.trim();
             el('baru-id').value = '';
             el('baru-nama').value = '';
-            pesanUmum('TO ' + idBaru + ' dibuat dengan status draft.');
             await muatDaftarTO(idBaru);
+            tabTO = 'soal'; bukaBuatTO(false);
+            pesanUmum(idBaru + ' sudah dibuat. Sekarang unggah soalnya.');
             muatHasil();
         } catch (e) {
             pesanUmum(teksError(e.error, e.status), true);
@@ -2000,7 +2012,7 @@
             cekPeran();
             mulaiSesi();
             if (daftarTO.length) { muatSoal(); muatHasil(); }
-            else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat TO baru di bagian bawah.</div>';
+            else el('isi').innerHTML = '<div class="bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder rounded-3xl p-6 text-sm font-medium">Belum ada TO. Buat lewat tombol &quot;+ TO baru&quot;.</div>';
         } catch (e) {
             if (e.error === 'belum_login') { await sb.auth.signOut(); tampilkanLogin(); return; }
             tampilkanLogin();
@@ -2065,16 +2077,17 @@
             try { await fn.call(this, ev); } finally { sibuk(elemen, false); }
         };
     }
-    ['btn-simpan-kadaluarsa', 'btn-buat'].forEach(function (id) {
+    ['btn-simpan-kadaluarsa'].forEach(function (id) {
         var b = el(id);
         b.onclick = dengan(b, b.onclick);
     });
     el('form-masuk').onsubmit = dengan(el('btn-masuk'), el('form-masuk').onsubmit);
+    el('buat-to').onsubmit = dengan(el('btn-buat'), el('buat-to').onsubmit);
     el('form-profil').onsubmit = dengan(el('btn-profil-simpan'), el('form-profil').onsubmit);
     el('form-tambah-admin').onsubmit = dengan(el('form-tambah-admin').querySelector('button[type="submit"]'), el('form-tambah-admin').onsubmit);
 
     // ---------- Sidebar: satu tampilan per menu ----------
-    var VIEW = ['bagian-to', 'bagian-buat', 'bagian-hasil', 'bagian-peserta', 'bagian-masukan', 'bagian-akun'];
+    var VIEW = ['bagian-to', 'bagian-hasil', 'bagian-peserta', 'bagian-masukan', 'bagian-akun'];
     var viewAktif = 'bagian-to';
     var NAV_AKTIF = 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'.split(' ');
     var NAV_BIASA = 'text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder'.split(' ');
@@ -2115,7 +2128,9 @@
     // ---------- Tab Kelola TO: Status dan Soal ----------
     var TAB_AKTIF = 'bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg'.split(' ');
     var TAB_BIASA = 'text-nugol dark:text-nugol-bone hover:bg-nugol-border dark:hover:bg-nugol-darkborder'.split(' ');
+    var tabTO = 'status';
     function tampilTab(nama) {
+        tabTO = nama;
         el('tab-status').classList.toggle('hidden', nama !== 'status');
         el('tab-soal').classList.toggle('hidden', nama !== 'soal');
         document.querySelectorAll('#bagian-to .tab-btn').forEach(function (b) {
