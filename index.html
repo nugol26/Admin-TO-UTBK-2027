@@ -299,7 +299,7 @@
     <div id="modal-profil" class="hidden fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-4">
         <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-nugol-card dark:bg-nugol border border-nugol-border dark:border-nugol-darkborder p-6 shadow-xl">
             <div class="text-lg font-extrabold text-nugol dark:text-nugol-bone mb-4">Edit profil</div>
-            <form id="form-profil" class="space-y-3">
+            <form id="form-profil" class="space-y-3" novalidate>
                 <label class="block text-sm font-semibold">Nama panggilan (maks. 30 karakter)
                     <input id="profil-nama" type="text" maxlength="30" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
                 </label>
@@ -315,7 +315,8 @@
                 <label class="block text-sm font-semibold">Ulangi password baru
                     <input id="profil-pw-ulang" type="password" autocomplete="new-password" class="mt-1 w-full min-h-[42px] px-3 rounded-xl bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">
                 </label>
-                <p class="text-xs font-medium opacity-75">Jika email diubah, Anda akan diminta login ulang.</p>
+                <p class="text-xs font-medium opacity-75">Jika email atau password diubah, Anda akan diminta login ulang.</p>
+                <p id="profil-galat" role="alert" class="hidden rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 px-3 py-2.5 text-sm font-semibold text-rose-700 dark:text-rose-300"></p>
                 <div class="flex justify-end gap-2 pt-2">
                     <button id="btn-profil-batal" type="button" class="min-h-[42px] px-4 rounded-xl text-sm font-bold bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder text-nugol dark:text-nugol-bone cursor-pointer">Batal</button>
                     <button id="btn-profil-simpan" type="submit" class="min-h-[42px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Simpan</button>
@@ -325,7 +326,7 @@
     </div>
 
     <!-- Peringatan sesi tidak aktif -->
-    <div id="banner-sesi" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-[58] border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone">
+    <div id="banner-sesi" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-[65] border border-nugol-border dark:border-nugol-darkborder rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone">
         <div class="mb-2">Anda tidak aktif. Sesi akan berakhir dalam 1 menit jika tidak ada aktivitas.</div>
         <button id="btn-tetap" type="button" class="min-h-[36px] px-4 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Tetap masuk</button>
     </div>
@@ -547,7 +548,7 @@
         clearTimeout(pesanTimer);
         if (!teks) { box.classList.add('hidden'); box.textContent = ''; return; }
         box.textContent = teks;
-        box.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-50 border rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ' +
+        box.className = 'fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-[28rem] z-[70] border rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl ' +
             (galat ? 'border-rose-300 text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40'
                    : 'border-nugol-border dark:border-nugol-darkborder bg-nugol-card dark:bg-nugol text-nugol dark:text-nugol-bone');
         naikkan(box);
@@ -1967,8 +1968,21 @@
         el('btn-profil').textContent = (nama.charAt(0) || '?').toUpperCase();
     }
     el('btn-profil').onclick = function () { el('menu-profil').classList.toggle('hidden'); };
+    // Pesan galat tampil di dalam jendela edit, di atas tombol Simpan, dan kolom yang salah langsung dipilih.
+    function galatProfil(teks, kolom) {
+        var g = el('profil-galat');
+        g.textContent = teks || ''; g.classList.toggle('hidden', !teks);
+        ['profil-nama', 'profil-email', 'profil-pw-lama', 'profil-pw-baru', 'profil-pw-ulang'].forEach(function (id) {
+            var salah = !!teks && id === kolom;
+            el(id).setAttribute('aria-invalid', salah ? 'true' : 'false'); el(id).style.borderColor = salah ? '#BE123C' : '';
+        });
+        if (teks && kolom) el(kolom).focus();
+        if (teks) g.scrollIntoView({ block: 'nearest' });
+    }
+    el('form-profil').addEventListener('input', function () { galatProfil(''); });
     el('btn-profil-edit').onclick = function () {
         el('menu-profil').classList.add('hidden');
+        galatProfil('');
         el('profil-nama').value = namaSaya;
         el('profil-email').value = emailSaya;
         el('profil-pw-lama').value = '';
@@ -1985,15 +1999,12 @@
         var pwLama = el('profil-pw-lama').value;
         var pwBaru = el('profil-pw-baru').value;
         var gantiEmail = emailBaru !== emailSaya;
-        var gantiPw = pwBaru !== '';
-        if (gantiPw && pwBaru !== el('profil-pw-ulang').value) {
-            pesanUmum('Password baru dan ulangannya tidak sama.', true);
-            return;
-        }
-        if ((gantiEmail || gantiPw) && !pwLama) {
-            pesanUmum('Isi password lama untuk mengubah email atau password.', true);
-            return;
-        }
+        var ulang = el('profil-pw-ulang').value, gantiPw = pwBaru !== '' || ulang !== '';
+        galatProfil('');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBaru)) { galatProfil('Format email tidak valid.', 'profil-email'); return; }
+        if ((gantiEmail || gantiPw) && !pwLama) { galatProfil('Isi password lama untuk mengubah email atau password.', 'profil-pw-lama'); return; }
+        if (gantiPw && pwBaru.length < 10) { galatProfil('Password baru minimal 10 karakter.', 'profil-pw-baru'); return; }
+        if (gantiPw && pwBaru !== ulang) { galatProfil('Password baru dan ulangannya tidak sama. Ketik ulang keduanya.', 'profil-pw-ulang'); return; }
         var body = { aksi: 'admin_akun_profil', nama_panggilan: nama, password_lama: pwLama, password_baru: gantiPw ? pwBaru : '' };
         if (gantiEmail) body.email_baru = emailBaru;
         el('btn-profil-simpan').disabled = true;
@@ -2009,7 +2020,7 @@
             pesanUmum('Profil disimpan.');
             cekPeran();
         } catch (e) {
-            pesanUmum(teksError(e.error, e.status), true);
+            galatProfil(teksError(e.error, e.status), e.error === 'password_lama_salah' || e.error === 'password_lama_wajib' ? 'profil-pw-lama' : e.error === 'password_terlalu_pendek' ? 'profil-pw-baru' : '');
         } finally {
             el('btn-profil-simpan').disabled = false;
         }
