@@ -66,6 +66,8 @@
         .so { --so-panel: #1F3D2B; --so-panel-halus: #D9D3C4; --so-panel-garis: #6F8577; --so-hijau-garis: #5E9070; --so-merah-garis: #C26A5C; --so-kunci: #EDF2EA; }
         .dark .so { --so-panel: #2A4D38; --so-panel-garis: #7C9686; --so-kunci: #24452F; --so-hijau-garis: #7FB391; --so-merah-garis: #E08B7D; }
         .ps.so { display: block; }
+        /* Gaya bagian ini lebih kuat dari .hidden, jadi yang disembunyikan harus disebut lagi. */
+        .ps.hidden, .ps .hidden { display: none !important; }
         .so > * + * { margin-top: 16px; } .so > .hidden { margin-top: 0; }
         .so-kepala { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 16px; } .so-kepala > div { flex: 1 1 260px; min-width: 0; }
         .so-kepala h2 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; } .so-kepala p, .so-arti { font-size: 14.5px; line-height: 1.5; color: var(--ps-halus); }
