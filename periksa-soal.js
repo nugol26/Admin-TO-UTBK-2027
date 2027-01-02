@@ -4,6 +4,7 @@
   var KUANT = ['P > Q', 'P < Q', 'P = Q', 'Tidak dapat ditentukan'], JUMLAH = { PU: 10, PK: 20, PM: 20 };
   // Nama kemampuan harus tetap, supaya kesalahan yang sama di TO berbeda bisa dikenali di Evaluasi Diri siswa.
   var KEMAMPUAN = ['Membaca data', 'Persentase', 'Pola bilangan', 'Perbandingan dan skala', 'Penalaran logis', 'Himpunan', 'Persamaan linear', 'Rata-rata dan median', 'Kecepatan, jarak, dan waktu', 'Laju kerja dan debit', 'Kelipatan dan faktor', 'Sifat bilangan', 'Pangkat, akar, dan logaritma', 'Bentuk aljabar', 'Persamaan dan fungsi kuadrat', 'Pertidaksamaan', 'Barisan dan deret', 'Fungsi', 'Peluang', 'Pencacahan', 'Segitiga dan kesebangunan', 'Trigonometri', 'Luas dan keliling', 'Lingkaran', 'Garis dan koordinat', 'Bangun ruang', 'Kecukupan data', 'Tarif dan biaya', 'Untung dan pendapatan', 'Pertumbuhan dan peluruhan', 'Bunga dan cicilan'];
+  var BELUM = { kemampuan: 'Belum ditandai', tujuan: 'Tujuan belum diisi', saran: 'Saran belum diisi.' };
   // "\frac" yang hanya ditulis satu garis miring tetap JSON yang sah, tetapi jadi karakter kendali. Dikembalikan di sini.
   function pulih(s) { return String(s == null ? '' : s).replace(/\f/g, '\\f').replace(/\x08/g, '\\b').replace(/\t(?=[a-z])/g, '\\t').replace(/\r\n/g, '\n').replace(/\r(?=[a-z])/g, '\\r').trim(); }
   function bacaJson(teks) {
@@ -18,7 +19,7 @@
     var sub = String(j.subtes || '').toUpperCase(), sebagian = !!opsi.sebagian;
     if (!JUMLAH[sub]) galat.push({ nomor: 0, pesan: 'Kolom "subtes" harus PU, PK, atau PM.' });
     var bacaan = {}; (Array.isArray(j.bacaan) ? j.bacaan : []).forEach(function (b) { bacaan[b.nomor] = { judul: pulih(b.judul), isi: pulih(b.isi) }; });
-    var ada = {}, huruf = [];
+    var ada = {}, huruf = [], belum = [];
     (Array.isArray(j.soal) ? j.soal : []).forEach(function (q) {
       var n = Number(q && q.nomor), E = function (p) { galat.push({ nomor: n || 0, pesan: p }); }, C = function (p) { catatan.push({ nomor: n, pesan: p }); };
       if (!Number.isInteger(n) || n < 1 || n > (JUMLAH[sub] || 20)) { E('Nomor soal tidak benar.'); return; }
@@ -30,9 +31,9 @@
       var mampu = pulih(q.kemampuan), tuju = pulih(q.tujuan), saran = pulih(q.saran);
       mampu = KEMAMPUAN.filter(function (x) { return x.toLowerCase() === mampu.toLowerCase(); })[0] || '';
       if (!sebagian) {
-        var hilang = [!pulih(q.kemampuan) && 'kemampuan', !tuju && 'tujuan', !saran && 'saran'].filter(Boolean);
-        if (hilang.length) E('Kolom ' + hilang.join(', ') + ' belum diisi.');
-        if (pulih(q.kemampuan) && !mampu) E('Kemampuan "' + pulih(q.kemampuan).slice(0, 40) + '" tidak ada di daftar.');
+        // Tanpa tujuan, soal tetap boleh masuk supaya bisa dibaca dulu. Subtesnya baru bisa ditandai selesai setelah dilengkapi.
+        if (!mampu || !tuju || !saran) belum.push(sub + '-' + n);
+        mampu = mampu || BELUM.kemampuan; tuju = tuju || BELUM.tujuan; saran = saran || BELUM.saran;
         if (tuju.length > 120 || saran.length > 250) E('Tujuan paling banyak 120 huruf, saran paling banyak 250 huruf.');
       }
       if (sub === 'PM') { var b = bacaan[q.bacaan]; if (b && b.isi) { k.passage = b.isi; k.passageTitle = b.judul; } else if (!sebagian) E('Bacaannya tidak ada.'); }
@@ -63,12 +64,12 @@
     if (!soal.length && !galat.length) galat.push({ nomor: 0, pesan: 'Tidak ada soal di JSON ini.' });
     if (!sebagian && JUMLAH[sub]) { var kurang = []; for (var i = 1; i <= JUMLAH[sub]; i++) if (!ada[i]) kurang.push(i); if (kurang.length) galat.push({ nomor: 0, pesan: 'Nomor yang belum ada: ' + kurang.join(', ') + '.' }); }
     for (var z = 2; z < huruf.length; z++) if (huruf[z][1] === huruf[z - 1][1] && huruf[z][1] === huruf[z - 2][1]) catatan.push({ nomor: huruf[z][0], pesan: 'Kunci yang sama tiga kali berturut-turut.' });
-    return { to: String(j.to || ''), subtes: sub, soal: soal, galat: galat, catatan: catatan };
+    return { to: String(j.to || ''), subtes: sub, soal: soal, galat: galat, catatan: catatan, belum: belum };
   }
   // Satu berkas boleh berisi satu subtes, atau gabungan semua subtes. Beberapa berkas juga boleh sekaligus.
   // Hasil: { to, bagian: { PU: hasil periksaSoal, ... }, galat: [{ berkas, subtes, nomor, pesan }], catatan, soal }
   function bacaBerkasSoal(berkas, opsi) {
-    var bagian = {}, galat = [], catatan = [], soal = [], to = '';
+    var bagian = {}, galat = [], catatan = [], soal = [], belum = [], to = '';
     berkas.forEach(function (b) {
       var G = function (pesan) { galat.push({ berkas: b.nama, subtes: '', nomor: 0, pesan: pesan }); }, j, t = String(b.teks || '');
       try { j = bacaJson(t); } catch (e) {
@@ -84,10 +85,10 @@
         if (asal) { if (to && to !== asal) G('Berkas berisi soal untuk ' + to + ' dan ' + asal + ' sekaligus.'); else to = asal; }
         if (!JUMLAH[s]) return;
         if (bagian[s]) { G('Subtes ' + s + ' ada dua kali.'); return; }
-        bagian[s] = r; soal = soal.concat(r.soal);
+        bagian[s] = r; soal = soal.concat(r.soal); belum = belum.concat(r.belum || []);
       });
     });
-    return { to: to, bagian: bagian, galat: galat, catatan: catatan, soal: soal };
+    return { to: to, bagian: bagian, galat: galat, catatan: catatan, soal: soal, belum: belum };
   }
 
   // ==================== Pemeriksaan oleh AI ====================
@@ -204,6 +205,7 @@
     return { konten: b.konten, jawaban: b.jawaban, pembahasan: b.pembahasan, tingkat: b.tingkat };
   }
   akar.KEMAMPUAN_SOAL = KEMAMPUAN;
+  akar.tanpaTujuan = function (s) { return s.kemampuan === BELUM.kemampuan || s.tujuan === BELUM.tujuan || s.saran === BELUM.saran; };
   akar.periksaSoal = periksaSoal;
   akar.bacaBerkasSoal = bacaBerkasSoal;
   akar.periksaDenganAI = periksaDenganAI;

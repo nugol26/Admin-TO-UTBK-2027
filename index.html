@@ -509,7 +509,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./katex/katex.min.js"></script>
 <script src="./math-render.js"></script>
-<script src="./periksa-soal.js?v=2"></script>
+<script src="./periksa-soal.js?v=3"></script>
 <script>
 (function () {
     var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
@@ -1204,6 +1204,7 @@
                     var bc = {}; b.bagian[k].soal.forEach(function (s) { if (s.konten.passage) bc[s.konten.passage] = 1; }); bc = Object.keys(bc).length;
                     return '<div class="so-ringkas"><b>' + NAMA_SUBTES[k] + '</b><span>' + b.bagian[k].soal.length + ' soal' + (bc ? ', ' + bc + ' bacaan' : '') + '</span></div>';
                 }).join('') + (b.catatan.length ? '<details class="so-bahas"><summary>' + b.catatan.length + ' catatan kecil</summary><ul>' + b.catatan.map(function (g) { return '<li>' + esc(barisGalat(g)) + '</li>'; }).join('') + '</ul></details>' : '') +
+                ((b.belum || []).length ? '<p>' + b.belum.length + ' soal belum punya tujuan dan saran untuk Evaluasi Diri. Tetap bisa dimasukkan. Lengkapi sebelum menandai Selesai.</p>' : '') +
                 (ganti.length ? '<p class="so-galat">Soal ' + ganti.join(', ') + ' yang sekarang ada di ' + esc(t.id) + ' akan diganti seluruhnya. Unduh backup dulu kalau masih dibutuhkan.</p>' : '') +
                 '<button type="button" class="ps-btn utama penuh" data-so="masukkan"' + (so.sibuk ? ' disabled' : '') + '>' + (so.sibuk ? 'Memasukkan…' : (ganti.length ? 'Ganti dengan ' : 'Masukkan ') + b.soal.length + ' soal ' + (ganti.length ? 'ini' : 'ke ' + esc(t.id))) + '</button>';
             }
@@ -1313,7 +1314,10 @@
         if (berubah) await muatSoal(); else renderTabSoal();
     }
     async function selesaikanSubtes() {
-        var k = subtesAktif, to = so.to; if (so.sibuk) return; so.sibuk = true;
+        var k = subtesAktif, to = so.to; if (so.sibuk) return;
+        var belum = soalSub(k).filter(window.tanpaTujuan);
+        if (belum.length) { pesanUmum(belum.length + ' soal ' + k + ' belum punya tujuan dan saran, mulai dari ' + belum[0].id + '. Lengkapi dulu lewat Ubah sendiri, atau minta Claude mengisinya.', true); return; }
+        so.sibuk = true;
         try {
             var j = await panggil({ aksi: 'admin_soal_selesai', tryout_id: to, subtes: k, selesai: true });
             if (so.to === to) {
