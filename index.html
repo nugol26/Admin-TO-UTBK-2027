@@ -509,7 +509,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./katex/katex.min.js"></script>
 <script src="./math-render.js"></script>
-<script src="./periksa-soal.js?v=3"></script>
+<script src="./periksa-soal.js?v=4"></script>
 <script>
 (function () {
     var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
@@ -678,6 +678,8 @@
     };
 
     function tampilkanLogin() {
+        // Key AI milik admin yang keluar tidak boleh terpakai oleh admin berikutnya di tab yang sama.
+        kunciAi(''); so.gagal = {}; so.simpan = {};
         el('bagian-login').classList.remove('hidden');
         ['bagian-to', 'bagian-hasil', 'bagian-peserta', 'bagian-akun'].forEach(function (id) { el(id).classList.add('hidden'); });
         el('btn-keluar').hidden = true;
@@ -978,7 +980,7 @@
         if (!so.periksa) return '<h3>Pemeriksaan AI belum aktif</h3><p>Server masih versi lama. Deploy dulu berkas index.ts yang terbaru, lalu muat ulang halaman ini.</p>';
         if (so.jalan && so.jalan.to === so.to && so.jalan.sub === k) return '<h3><span class="spinner"></span>AI sedang memeriksa</h3><p role="status">' + esc(so.jalan.teks) + '</p><p>Bisa beberapa menit. Kamu boleh membaca soal lain, tapi jangan tutup halaman ini.</p>';
         var galat = so.gagal[so.to + k] ? '<p class="so-galat" role="alert">' + esc(so.gagal[so.to + k]) + '</p>' : '';
-        var kotakKey = '<label>Key Gemini<input id="so-key" class="rahasia" type="text" name="key-gemini" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" readonly placeholder="Tempel key di sini" value="' + escAttr(kunciAi()) + '"></label><p class="so-kecil">Key hanya disimpan di tab ini. Ambil di aistudio.google.com/apikey.</p>';
+        var kotakKey = '<label>Key Gemini<input id="so-key" class="rahasia" type="text" name="key-gemini" autocomplete="off" autocapitalize="off" spellcheck="false" data-1p-ignore data-lpignore="true" readonly placeholder="Tempel key di sini" value="' + escAttr(kunciAi()) + '"></label><p class="so-kecil">Pakai key milikmu sendiri, gratis dari aistudio.google.com/apikey. Key hanya ada di tab ini dan terhapus saat kamu keluar.</p>';
         var lain = so.jalan ? ' disabled' : '';
         if (!sudah && !(c && c.selesai_at)) return '<h3>Periksa ' + NAMA_SUBTES[k] + '</h3><p>AI mengerjakan setiap soal tanpa melihat kunci, lalu mencocokkannya. Kamu yang memutuskan.</p>' + galat + kotakKey +
             '<button type="button" class="so-emas" data-so="periksa"' + lain + '>' + (galat ? 'Coba lagi' : 'Periksa ' + k) + '</button>' + (c ? '<button type="button" class="so-garis" data-so="selesai">Selesai tanpa AI, sudah saya baca sendiri</button>' : '');
@@ -1213,7 +1215,7 @@
                     var bc = {}; b.bagian[k].soal.forEach(function (s) { if (s.konten.passage) bc[s.konten.passage] = 1; }); bc = Object.keys(bc).length;
                     return '<div class="so-ringkas"><b>' + NAMA_SUBTES[k] + '</b><span>' + b.bagian[k].soal.length + ' soal' + (bc ? ', ' + bc + ' bacaan' : '') + '</span></div>';
                 }).join('') + (b.catatan.length ? '<details class="so-bahas"><summary>' + b.catatan.length + ' catatan kecil</summary><ul>' + b.catatan.map(function (g) { return '<li>' + esc(barisGalat(g)) + '</li>'; }).join('') + '</ul></details>' : '') +
-                ((b.belum || []).length ? '<p>' + b.belum.length + ' soal belum punya tujuan dan saran untuk Evaluasi Diri. Tetap bisa dimasukkan. Lengkapi sebelum menandai Selesai.</p>' : '') +
+                ((b.belum || []).length ? '<p>' + b.belum.length + ' soal belum punya tujuan dan saran untuk Evaluasi Diri. Tetap bisa dimasukkan. AI mengisinya saat kamu menekan Periksa.</p>' : '') +
                 (ganti.length ? '<p class="so-galat">Soal ' + ganti.join(', ') + ' yang sekarang ada di ' + esc(t.id) + ' akan diganti seluruhnya. Unduh backup dulu kalau masih dibutuhkan.</p>' : '') +
                 '<button type="button" class="ps-btn utama penuh" data-so="masukkan"' + (so.sibuk ? ' disabled' : '') + '>' + (so.sibuk ? 'Memasukkan…' : (ganti.length ? 'Ganti dengan ' : 'Masukkan ') + b.soal.length + ' soal ' + (ganti.length ? 'ini' : 'ke ' + esc(t.id))) + '</button>';
             }
@@ -1285,23 +1287,35 @@
         so.jalan = { to: to, sub: k, teks: 'Memulai…' }; gambarPanel();
         try {
             if (daftar.some(function (x) { return x.jawaban == null; })) throw { kode: '', pesan: 'Ada soal yang belum punya kunci. Isi dulu kuncinya lewat Ubah sendiri.' };
-            var hasil = await window.periksaDenganAI({ key: key, soal: daftar, simpan: simpan, cekRumus: cekRumus, langkah: function (ke, dari, teks) { lastAktif = Date.now(); so.jalan.teks = 'Langkah ' + ke + ' dari ' + dari + ': ' + teks + '.'; gambarPanel(); } });
+            var tujuan = {}, hasil = await window.periksaDenganAI({ tujuan: tujuan, key: key, soal: daftar, simpan: simpan, cekRumus: cekRumus, langkah: function (ke, dari, teks) { lastAktif = Date.now(); so.jalan.teks = 'Langkah ' + ke + ' dari ' + dari + ': ' + teks + '.'; gambarPanel(); } });
             if (satu) { var p = Object.assign({}, so.to === to ? pendapatSub(k) : dulu); delete p[s.id]; hasil = Object.assign(p, hasil); }
             await simpanPendapat(to, k, hasil, true);
+            var terisi = await simpanTujuan(to, tujuan);
             delete so.simpan[tanda]; so.jalan = null;
+            if (terisi && so.to === to && !el('form-ubah-soal')) await muatSoal();
             if (so.to === to) {
                 var tunggu = menunggu(k);
                 if (!satu && k === subtesAktif && tunggu.length && !el('form-ubah-soal')) { so.pilih[k] = Number(tunggu[0].split('-')[1]); so.usulan = false; }
                 gambarSegar();
             }
             var n = Object.keys(hasil).filter(function (id) { return !hasil[id].putus; }).length;
-            pesanUmum(satu ? s.id + (hasil[s.id] ? ': ada pendapat AI.' : ' cocok.') : 'Pemeriksaan ' + k + ' ' + to + ' selesai. ' + (n ? n + ' pendapat menunggu keputusanmu.' : 'Semua cocok.'));
+            pesanUmum(satu ? s.id + (hasil[s.id] ? ': ada pendapat AI.' : ' cocok.') : 'Pemeriksaan ' + k + ' ' + to + ' selesai. ' + (n ? n + ' pendapat menunggu keputusanmu.' : 'Semua cocok.') + (terisi ? ' Tujuan dan saran ' + terisi + ' soal sudah diisi AI.' : ''));
         } catch (e) {
             so.jalan = null;
             if (e && e.kode === 'key_salah') kunciAi('');
             so.gagal[tanda] = (e && e.pesan) || GALAT_AI[e && e.kode] || teksError(e && e.error, e && e.status);
             gambarSegar();
         }
+    }
+    // Tujuan dari AI disimpan ke soal yang terbaru di server, jadi suntingan admin selama AI bekerja tidak tertimpa.
+    async function simpanTujuan(to, tujuan) {
+        var id = Object.keys(tujuan), jadi = 0; if (!id.length) return 0;
+        so.jalan.teks = 'Menyimpan tujuan dan saran ' + id.length + ' soal.'; gambarPanel();
+        var kini = (await panggil({ aksi: 'admin_soal_list', tryout_id: to })).soal || [];
+        var antre = kini.filter(function (s) { return tujuan[s.id] && window.tanpaTujuan(s); });
+        async function kerja() { var s; while ((s = antre.shift())) { await panggil(Object.assign({ aksi: 'admin_soal_ubah', tryout_id: to, soal_id: s.id, konten: isiSoalUntukUbah(s), jawaban: s.jawaban, pembahasan: s.pembahasan || '' }, tujuan[s.id])); jadi++; } }
+        await Promise.all([kerja(), kerja(), kerja()]);
+        return jadi;
     }
     function isiSoalUntukUbah(x) { var k = x.konten || {}, o = { text: k.text, topic: k.topic }; if (k.options) o.options = k.options; if (k.statements) o.statements = k.statements.map(function (y) { return y.text; }); return o; }
     async function pasangSoal(to, s, x) {
@@ -1330,7 +1344,7 @@
     async function selesaikanSubtes() {
         var k = subtesAktif, to = so.to; if (so.sibuk) return;
         var belum = soalSub(k).filter(window.tanpaTujuan);
-        if (belum.length) { pesanUmum(belum.length + ' soal ' + k + ' belum punya tujuan dan saran, mulai dari ' + belum[0].id + '. Lengkapi dulu lewat Ubah sendiri, atau minta Claude mengisinya.', true); return; }
+        if (belum.length) { pesanUmum(belum.length + ' soal ' + k + ' belum punya tujuan dan saran, mulai dari ' + belum[0].id + '. Isi lewat Ubah sendiri, atau tekan Periksa ' + k + ' supaya AI yang mengisinya.', true); return; }
         so.sibuk = true;
         try {
             var j = await panggil({ aksi: 'admin_soal_selesai', tryout_id: to, subtes: k, selesai: true });

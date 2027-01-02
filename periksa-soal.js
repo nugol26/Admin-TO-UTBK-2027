@@ -154,19 +154,25 @@
       'Balas hanya JSON: {"jawaban":[{"nomor":1,"jawaban":"C","cara":"langkah singkat, paling banyak 40 kata","masalah":""}]}. Semua nomor harus ada. Isi masalah dengan string kosong kalau tidak ada.\n\n' +
       bacaanDari(daftar) + 'SOAL:\n' + JSON.stringify(daftar.map(tanpaKunci));
   }
+  // Soal yang diunggah tanpa tujuan dilengkapi AI dalam langkah yang sama, supaya admin mana pun bisa menuntaskannya sendiri.
+  function perintahTujuan(daftar) {
+    var n = daftar.filter(akar.tanpaTujuan).map(function (s) { return s.nomor; });
+    return n.length ? 'Soal nomor ' + n.join(', ') + ' belum punya tujuan belajar. Tambahkan kolom "tujuan" di JSON yang sama untuk semua nomor itu: "tujuan":[{"nomor":1,"kemampuan":"...","tujuan":"...","saran":"..."}]. ' +
+      'kemampuan harus persis salah satu dari: ' + KEMAMPUAN.join('; ') + '. tujuan berisi apa yang dilatih soal itu, diawali kata kerja, paling banyak 10 kata. saran berisi cara memulai mengerjakan soal sejenis, satu atau dua kalimat pendek untuk siswa SMA. Jangan menyebut jawaban, huruf pilihan, atau rumus LaTeX.\n\n' : '';
+  }
   function perintahNilai(daftar, kerja) {
     return 'Kamu editor soal UTBK untuk siswa SMA. Periksa setiap soal di bawah ini bersama kunci dan pembahasannya. Kolom pengerjaan berisi jawaban pemeriksa lain yang mengerjakan tanpa melihat kunci. Kolom cocok menyatakan apakah jawabannya sama dengan kunci.\n' +
       'Untuk setiap nomor yang cocok=false, hitung sendiri dari awal, lalu tentukan mana yang benar. Jangan menganggap kunci pasti benar. Nomor itu wajib ada di daftar pendapat.\n' +
       'Untuk nomor lain, tulis pendapat hanya kalau ada masalah nyata: kunci salah, pembahasan salah hitung atau tidak sesuai kunci, lebih dari satu pilihan benar, kalimat bisa dibaca dua arti, data kurang, salah ketik yang mengubah arti, gambar SVG yang angkanya, bentuknya, atau labelnya tidak cocok dengan soal, soal yang menyebut gambar padahal gambarnya tidak ada, atau tingkat kesulitan jelas tidak tepat. Jangan menulis pendapat soal selera atau gaya bahasa. Kalau tidak ada masalah, jangan dimasukkan.\n' +
       'Bahasa Indonesia sehari-hari yang singkat. judul paling banyak 7 kata. alasan paling banyak 45 kata dan menyebut angka atau kata yang bermasalah. usulan satu kalimat berisi tindakan.\n' +
       'Kalau perbaikannya bisa kamu tulis, isi soal_baru dengan soal lengkap yang sudah benar. Ubah sesedikit mungkin. Kalau yang bermasalah bacaannya, atau kunci dan soalnya ternyata sudah benar, isi soal_baru dengan null. ' + ATURAN_SOAL + '\n' +
-      'Balas hanya JSON: {"pendapat":[{"nomor":4,"judul":"...","alasan":"...","usulan":"...","soal_baru":null}]}. Kalau semuanya baik, balas {"pendapat":[]}.\n\n' +
+      'Balas hanya JSON: {"pendapat":[{"nomor":4,"judul":"...","alasan":"...","usulan":"...","soal_baru":null}]}. Kalau semuanya baik, balas {"pendapat":[]}.\n\n' + perintahTujuan(daftar) +
       bacaanDari(daftar) + 'SOAL:\n' + JSON.stringify(daftar.map(function (s) { var o = keBank(s), k = kerja[s.nomor] || {}; o.pengerjaan = { jawaban: k.jawaban == null ? null : k.jawaban, cara: k.cara || '', masalah: k.masalah || '' }; o.cocok = samaJawaban(s, k.jawaban); return o; }));
   }
   // simpan: objek kosong milik pemanggil. Bagian yang sudah selesai disimpan di situ, jadi percobaan ulang tidak mengulang dari awal.
   async function periksaDenganAI(o) {
     var soal = o.soal, simpan = o.simpan || {}, langkah = o.langkah || function () {}, potong = [], hasil = {}, sebut = function (m) { simpan.model = m; };
-    simpan.kerja = simpan.kerja || {}; simpan.nilai = simpan.nilai || {};
+    simpan.kerja = simpan.kerja || {}; simpan.nilai = simpan.nilai || {}; simpan.tujuan = simpan.tujuan || {};
     for (var i = 0; i < soal.length; i += 10) potong.push(soal.slice(i, i + 10));
     var total = potong.length * 2, ke = 0;
     for (var a = 0; a < potong.length; a++) {
@@ -179,7 +185,12 @@
         simpan.kerja[a] = peta;
       }
       langkah(++ke, total, 'AI mencocokkan ' + rentang + ' dengan kunci');
-      if (!simpan.nilai[a]) { var n = await tanyaGemini(o.key, perintahNilai(d, simpan.kerja[a]), sebut); if (!Array.isArray(n.pendapat)) throw { kode: 'jawaban_rusak' }; simpan.nilai[a] = n.pendapat; }
+      if (!simpan.nilai[a]) { var n = await tanyaGemini(o.key, perintahNilai(d, simpan.kerja[a]), sebut); if (!Array.isArray(n.pendapat)) throw { kode: 'jawaban_rusak' }; simpan.nilai[a] = n.pendapat; simpan.tujuan[a] = Array.isArray(n.tujuan) ? n.tujuan : []; }
+      if (o.tujuan) d.filter(akar.tanpaTujuan).forEach(function (s) {
+        var x = simpan.tujuan[a].filter(function (y) { return y && Number(y.nomor) === s.nomor; })[0]; if (!x) return;
+        var m = KEMAMPUAN.filter(function (z) { return z.toLowerCase() === pulih(x.kemampuan).toLowerCase(); })[0], t = pulih(x.tujuan), r = pulih(x.saran);
+        if (m && t && r && t.length <= 120 && r.length <= 250 && !/[<>]/.test(t + r)) o.tujuan[s.id] = { kemampuan: m, tujuan: t, saran: r };
+      });
       d.forEach(function (s) {
         var x = simpan.nilai[a].filter(function (y) { return y && Number(y.nomor) === s.nomor; })[0], j = (simpan.kerja[a][s.nomor] || {}).jawaban, cocok = samaJawaban(s, j);
         if (!x && cocok) return;
