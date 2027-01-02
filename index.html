@@ -88,6 +88,7 @@
         .so .so-tautan { flex: 0 0 auto; min-height: 44px; font-size: 14.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
         .so-versi { display: flex; margin-top: 10px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; overflow: hidden; } .so .so-versi button { flex: 1 1 0; min-height: 42px; font-size: 14px; font-weight: 600; } .so .so-versi button[aria-pressed="true"] { background: var(--ps-utama); color: var(--ps-utama-teks); }
         .so-bacaan, .so-bahas { margin-top: 12px; font-size: 15px; line-height: 1.6; } .so-bacaan summary, .so-bahas summary { font-weight: 700; } .so-bacaan > div { padding: 12px 14px; border-radius: 10px; background: var(--ps-kartu); border: 1px solid var(--ps-garis); }
+        .so-tujuan { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--ps-garis); border-radius: 10px; font-size: 15px; line-height: 1.5; } .so-tujuan p { margin: 2px 0 0; font-size: 14px; opacity: .85; }
         .so-teks { margin: 12px 0 14px; font-size: 16.5px; line-height: 1.55; } .so-teks, .so-bacaan > div, .so-bahas > div, .so-baris > span, .so-isi { overflow-x: auto; overflow-wrap: anywhere; } .so svg { max-width: 100%; height: auto; }
         .so-opsi { display: grid; gap: 7px; } .so-baris { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 6px 14px; border: 1.5px solid var(--ps-garis); border-radius: 10px; background: var(--ps-isian); font-size: 15px; line-height: 1.4; } .so-baris > span { flex: 1 1 auto; min-width: 0; } .so-baris em { flex: 0 0 auto; font-style: normal; font-size: 13.5px; font-weight: 700; color: var(--ps-hijau); } .so-baris.kunci { border-color: var(--so-hijau-garis); background: var(--so-kunci); }
         .so-tingkat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; } .so .so-tingkat button { min-height: 40px; padding: 0 12px; border: 1.5px solid var(--ps-garis2); border-radius: 10px; font-size: 13.5px; font-weight: 600; } .so .so-tingkat button[aria-pressed="true"] { border-color: var(--ps-teks); background: var(--ps-sorot); }
@@ -508,7 +509,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./katex/katex.min.js"></script>
 <script src="./math-render.js"></script>
-<script src="./periksa-soal.js?v=1"></script>
+<script src="./periksa-soal.js?v=2"></script>
 <script>
 (function () {
     var SUPABASE_URL = 'https://chhhndrodkvcfqpkinbs.supabase.co';
@@ -567,6 +568,7 @@
         'pilihan_tidak_valid': 'Pilihan jawaban tidak boleh kosong, dan jumlahnya 2 sampai 6.',
         'pernyataan_tidak_valid': 'Pernyataan tidak boleh kosong, dan jumlahnya 2 sampai 10.',
         'pembahasan_terlalu_panjang': 'Pembahasan terlalu panjang.',
+        'isi_terlalu_panjang': 'Kemampuan, tujuan, atau saran terlalu panjang.',
         'gagal_simpan_soal': 'Soal gagal disimpan. Coba lagi.',
         'gagal_simpan_kunci': 'Kunci gagal disimpan. Coba lagi.',
         'sudah_dibuka': 'Kunci TO ini sudah dibuka untuk peserta tersebut.',
@@ -946,6 +948,7 @@
             }).join('') + '</div>';
         } else h += '<div class="so-opsi"><div class="so-baris kunci"><span>' + (s.jawaban == null ? 'Belum ada' : esc(s.jawaban)) + '</span><em>Kunci</em></div></div>';
         if (s.pembahasan) h += '<details class="so-bahas"' + (so.bahas ? ' open' : '') + '><summary>Pembahasan</summary><div>' + renderMath(s.pembahasan) + '</div></details>';
+        if (asli.tujuan && !lihat) h += '<div class="so-tujuan"><b>' + esc(asli.tujuan) + '</b><p>' + esc(asli.saran || '') + '</p><p>Kemampuan: ' + esc(asli.kemampuan || '') + '. Tampil di Evaluasi Diri siswa kalau soal ini salah.</p></div>';
         if (asli.tingkat && !lihat) h += pilihTingkat(asli);
         var n = soalSub(asli.subtes).map(function (x) { return x.nomor; }), i = n.indexOf(asli.nomor);
         h += '<div class="so-pindah"><button type="button" class="ps-btn" data-nomor="' + (n[i - 1] || '') + '"' + (i < 1 ? ' disabled' : '') + '>Sebelumnya</button><button type="button" class="ps-btn" data-nomor="' + (n[i + 1] || '') + '"' + (i >= n.length - 1 ? ' disabled' : '') + '>Berikutnya</button></div>';
@@ -1060,6 +1063,13 @@
             });
         }
         h += '<div>' + barisIsian('Pembahasan', 'us-pembahasan', s.pembahasan, 5) + '</div>';
+        // Server lama belum mengirim kolom ini, jadi isiannya baru muncul setelah index.ts terbaru di-deploy.
+        if (s.tujuan !== undefined) {
+            h += '<div class="text-sm font-semibold">Untuk Evaluasi Diri siswa</div>' +
+                '<div><label class="text-xs font-bold" for="us-kemampuan">Kemampuan</label><select id="us-kemampuan" class="mt-1 w-full min-h-[44px] px-3 rounded-xl text-base bg-nugol-bone dark:bg-nugol-darkbg border border-nugol-border dark:border-nugol-darkborder">' +
+                [s.kemampuan || ''].concat(window.KEMAMPUAN_SOAL.filter(function (x) { return x !== s.kemampuan; })).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+                '<div>' + barisIsian('Tujuan, paling banyak 120 huruf', 'us-tujuan', s.tujuan || '') + '</div><div>' + barisIsian('Saran latihan, paling banyak 250 huruf', 'us-saran', s.saran || '', 2) + '</div>';
+        }
         h += '<p id="us-pesan" class="text-sm font-semibold"></p>';
         h += '<div class="flex flex-wrap gap-2">' +
             '<button type="submit" class="min-h-[40px] px-5 rounded-xl text-sm font-extrabold bg-nugol text-nugol-bone dark:bg-nugol-sand dark:text-nugol-darkbg cursor-pointer">Simpan soal</button>' +
@@ -1104,10 +1114,12 @@
         }
         pesan.textContent = 'Menyimpan…';
         try {
-            var j = await panggil({
+            var kirim = {
                 aksi: 'admin_soal_ubah', tryout_id: pilihanTO().id, soal_id: s.id,
                 konten: konten, jawaban: jawaban, pembahasan: el('us-pembahasan').value,
-            });
+            };
+            if (el('us-tujuan')) { kirim.kemampuan = el('us-kemampuan').value; kirim.tujuan = el('us-tujuan').value; kirim.saran = el('us-saran').value; }
+            var j = await panggil(kirim);
             pesanUmum('Soal ' + s.id + ' tersimpan.', false);
             tawarkanNilaiUlang(pilihanTO().id, s.id, j);
             var semua = JSON.parse(JSON.stringify(pendapatSub(s.subtes)));
@@ -1543,7 +1555,7 @@
     // konten dan jawaban ditulis sebagai JSON, bentuk yang sama dengan isi tabel, supaya bisa dimasukkan kembali.
     async function unduhBackupSoal() {
         var b = el('btn-backup-soal');
-        var kolom = ['tryout_id', 'id', 'subtes', 'nomor', 'tipe', 'tingkat', 'bobot', 'konten', 'jawaban', 'pembahasan'];
+        var kolom = ['tryout_id', 'id', 'subtes', 'nomor', 'tipe', 'tingkat', 'bobot', 'konten', 'jawaban', 'pembahasan', 'kemampuan', 'tujuan', 'saran'];
         var info = el('hasil-backup');
         function catat(teks) { info.textContent = teks; info.classList.remove('hidden'); info.style.display = 'block'; }
         b.disabled = true; b.textContent = 'Menyiapkan file';
@@ -1559,7 +1571,7 @@
                 hitung.push(id + ' ' + soal.length + ' soal' + (tanpaKunci ? ' (' + tanpaKunci + ' tanpa kunci)' : ''));
                 soal.forEach(function (s) {
                     baris.push([id, s.id, s.subtes, s.nomor, s.tipe, s.tingkat || '', s.bobot || '',
-                        JSON.stringify(s.konten), JSON.stringify(s.jawaban), s.pembahasan || '']
+                        JSON.stringify(s.konten), JSON.stringify(s.jawaban), s.pembahasan || '', s.kemampuan || '', s.tujuan || '', s.saran || '']
                         .map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
                 });
             }

@@ -2,6 +2,8 @@
 (function (akar) {
   var TIPE = ['pg', 'pgk', 'bs', 'kuant', 'isian'], TINGKAT = ['mudah', 'sedang', 'sulit'];
   var KUANT = ['P > Q', 'P < Q', 'P = Q', 'Tidak dapat ditentukan'], JUMLAH = { PU: 10, PK: 20, PM: 20 };
+  // Nama kemampuan harus tetap, supaya kesalahan yang sama di TO berbeda bisa dikenali di Evaluasi Diri siswa.
+  var KEMAMPUAN = ['Membaca data', 'Persentase', 'Pola bilangan', 'Perbandingan dan skala', 'Penalaran logis', 'Himpunan', 'Persamaan linear', 'Rata-rata dan median', 'Kecepatan, jarak, dan waktu', 'Laju kerja dan debit', 'Kelipatan dan faktor', 'Sifat bilangan', 'Pangkat, akar, dan logaritma', 'Bentuk aljabar', 'Persamaan dan fungsi kuadrat', 'Pertidaksamaan', 'Barisan dan deret', 'Fungsi', 'Peluang', 'Pencacahan', 'Segitiga dan kesebangunan', 'Trigonometri', 'Luas dan keliling', 'Lingkaran', 'Garis dan koordinat', 'Bangun ruang', 'Kecukupan data', 'Tarif dan biaya', 'Untung dan pendapatan', 'Pertumbuhan dan peluruhan', 'Bunga dan cicilan'];
   // "\frac" yang hanya ditulis satu garis miring tetap JSON yang sah, tetapi jadi karakter kendali. Dikembalikan di sini.
   function pulih(s) { return String(s == null ? '' : s).replace(/\f/g, '\\f').replace(/\x08/g, '\\b').replace(/\t(?=[a-z])/g, '\\t').replace(/\r\n/g, '\n').replace(/\r(?=[a-z])/g, '\\r').trim(); }
   function bacaJson(teks) {
@@ -25,6 +27,14 @@
       if (TIPE.indexOf(tipe) < 0) { E('Tipe soal tidak dikenal.'); return; }
       if (TINGKAT.indexOf(q.tingkat) < 0) E('Tingkat harus mudah, sedang, atau sulit.');
       if (!k.text) E('Teks soal kosong.'); if (!k.topic) E('Topik kosong.'); if (!p) E('Pembahasan kosong.');
+      var mampu = pulih(q.kemampuan), tuju = pulih(q.tujuan), saran = pulih(q.saran);
+      mampu = KEMAMPUAN.filter(function (x) { return x.toLowerCase() === mampu.toLowerCase(); })[0] || '';
+      if (!sebagian) {
+        var hilang = [!pulih(q.kemampuan) && 'kemampuan', !tuju && 'tujuan', !saran && 'saran'].filter(Boolean);
+        if (hilang.length) E('Kolom ' + hilang.join(', ') + ' belum diisi.');
+        if (pulih(q.kemampuan) && !mampu) E('Kemampuan "' + pulih(q.kemampuan).slice(0, 40) + '" tidak ada di daftar.');
+        if (tuju.length > 120 || saran.length > 250) E('Tujuan paling banyak 120 huruf, saran paling banyak 250 huruf.');
+      }
       if (sub === 'PM') { var b = bacaan[q.bacaan]; if (b && b.isi) { k.passage = b.isi; k.passageTitle = b.judul; } else if (!sebagian) E('Bacaannya tidak ada.'); }
       if (tipe === 'bs') {
         var st = Array.isArray(q.pernyataan) ? q.pernyataan : [];
@@ -47,7 +57,7 @@
       if (semua.some(function (x) { return /<script|<image|<iframe|\son\w+\s*=|javascript:/i.test(x); })) E('Ada kode yang tidak diizinkan.');
       if (semua.some(function (x) { return (x.replace(/\\\$/g, '').match(/\$/g) || []).length % 2; })) E('Tanda $ rumus tidak berpasangan.');
       if (opsi.cekRumus) semua.forEach(function (x) { (x.match(/\$[^$]+\$/g) || []).forEach(function (r) { var g = opsi.cekRumus(r.slice(1, -1)); if (g) E('Rumus tidak terbaca: ' + r.slice(0, 40)); }); });
-      soal.push({ id: sub + '-' + n, subtes: sub, nomor: n, tipe: tipe, tingkat: q.tingkat, konten: k, jawaban: jawaban, pembahasan: p });
+      soal.push({ id: sub + '-' + n, subtes: sub, nomor: n, tipe: tipe, tingkat: q.tingkat, konten: k, jawaban: jawaban, pembahasan: p, kemampuan: mampu, tujuan: tuju, saran: saran });
     });
     soal.sort(function (a, b) { return a.nomor - b.nomor; }); huruf.sort(function (a, b) { return a[0] - b[0]; });
     if (!soal.length && !galat.length) galat.push({ nomor: 0, pesan: 'Tidak ada soal di JSON ini.' });
@@ -193,6 +203,7 @@
     if (inti(b) === inti(s)) return null;
     return { konten: b.konten, jawaban: b.jawaban, pembahasan: b.pembahasan, tingkat: b.tingkat };
   }
+  akar.KEMAMPUAN_SOAL = KEMAMPUAN;
   akar.periksaSoal = periksaSoal;
   akar.bacaBerkasSoal = bacaBerkasSoal;
   akar.periksaDenganAI = periksaDenganAI;
